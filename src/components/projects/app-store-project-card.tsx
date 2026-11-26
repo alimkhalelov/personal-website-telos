@@ -5,6 +5,12 @@ import Image from "next/image";
 import { ArrowUpRight, Play, Volume2, VolumeX } from "lucide-react";
 import { useAuth } from "@/components/auth-context";
 
+export interface AppStoreVideoItem {
+  src: string;
+  poster?: string;
+  label?: string;
+}
+
 export interface AppStoreCardProps {
   title: string;
   subtitle: string;
@@ -13,6 +19,7 @@ export interface AppStoreCardProps {
   screenshots: (string | { src: string; caption?: string })[];
   videoSrc?: string;
   videoPoster?: string;
+  videos?: AppStoreVideoItem[];
   isPublic?: boolean;
   className?: string;
   aspectRatio?: "9/16" | "16/9";
@@ -23,11 +30,12 @@ export interface AppStoreCardProps {
 interface AppStoreVideoCardProps {
   src: string;
   poster?: string;
+  label?: string;
   is169: boolean;
   title: string;
 }
 
-function AppStoreVideoCard({ src, poster, is169, title }: AppStoreVideoCardProps) {
+function AppStoreVideoCard({ src, poster, label, is169, title }: AppStoreVideoCardProps) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = React.useState(false);
@@ -117,7 +125,7 @@ function AppStoreVideoCard({ src, poster, is169, title }: AppStoreVideoCardProps
       {/* Bottom Controls Overlay: Preview Badge & Sound Toggle */}
       <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 flex items-center justify-between opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity pointer-events-none">
         <span className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-white/90 bg-black/60 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/15 pointer-events-auto shadow-sm">
-          Preview
+          {label || "Preview"}
         </span>
         <button
           type="button"
@@ -179,6 +187,7 @@ export function AppStoreProjectCard({
   screenshots,
   videoSrc,
   videoPoster,
+  videos,
   isPublic = true,
   className = "",
   aspectRatio = "9/16",
@@ -222,6 +231,13 @@ export function AppStoreProjectCard({
   const normalizedScreenshots = screenshots.map((s) =>
     typeof s === "string" ? { src: s } : s
   );
+
+  const normalizedVideos: AppStoreVideoItem[] =
+    videos && videos.length > 0
+      ? videos
+      : videoSrc
+        ? [{ src: videoSrc, poster: videoPoster }]
+        : [];
 
   return (
     <div
@@ -310,15 +326,17 @@ export function AppStoreProjectCard({
             />
           )}
 
-          {/* Launch Video Preview */}
-          {videoSrc && (
+          {/* Launch Video Previews */}
+          {normalizedVideos.map((video) => (
             <AppStoreVideoCard
-              src={videoSrc}
-              poster={videoPoster}
+              key={video.src}
+              src={video.src}
+              poster={video.poster}
+              label={video.label}
               is169={aspectRatio === "16/9"}
               title={title}
             />
-          )}
+          ))}
 
           {/* Remaining screenshots (skip first if it was already rendered as lead GIF) */}
           {(normalizedScreenshots.length > 0 && normalizedScreenshots[0].src.endsWith(".gif")

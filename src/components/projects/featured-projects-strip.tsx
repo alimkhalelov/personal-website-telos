@@ -61,6 +61,7 @@ export function FeaturedProjectsStrip({ className = "", order }: FeaturedProject
               aspectRatio={proj.aspectRatio || "9/16"}
               videoSrc={proj.videoSrc}
               videoPoster={proj.videoPoster}
+              videos={proj.videos}
               screenshots={proj.screenshots || []}
               priority={idx === 0}
             />

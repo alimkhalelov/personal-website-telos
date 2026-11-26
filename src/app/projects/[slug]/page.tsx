@@ -466,6 +466,88 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         </section>
       )}
 
+      {/* Interactive Rabbithole Live Runner */}
+      {project.slug === "rabbithole" && (
+        <section id="demo" className="flex flex-col gap-6 pt-6 border-t border-border">
+          {/* Launch & Feature Videos Gallery */}
+          {(project.videos && project.videos.length > 0) && (
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Google Sans', sans-serif" }}>
+                  Rabbithole Launch Film &amp; Motion Showcase
+                </h2>
+                <p className="text-base text-muted-foreground font-light">
+                  Four 16:9 reels covering the launch walkthrough, avatar remixing, Tokyo trip planning, and brand motion loop.
+                </p>
+              </div>
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-neutral-950">
+                <video
+                  src={project.videos[0].src}
+                  poster={project.videos[0].poster}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              {project.videos.length > 1 && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {project.videos.slice(1).map((video) => (
+                    <div key={video.src} className="flex flex-col gap-2">
+                      <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-neutral-950">
+                        <video
+                          src={video.src}
+                          poster={video.poster}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      {video.label && (
+                        <span className="text-xs font-mono text-muted-foreground px-1">
+                          {video.label}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-1 pt-2 border-t border-border/50">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Google Sans', sans-serif" }}>
+              Live Rabbithole Feed &amp; FigJam Canvas Studio
+            </h2>
+            <p className="text-base text-muted-foreground font-light">
+              Spin JTBD Idea Roulette slots, interact with embedded A2UI mini-apps, or open the split-screen FigJam canvas studio.
+            </p>
+          </div>
+          <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden border border-border bg-neutral-950 shadow-xl">
+            <iframe
+              src="https://rbth.vercel.app"
+              title="Rabbithole: Living Apps Feed"
+              className="w-full h-full border-0"
+              allow="microphone; clipboard-write; accelerometer; autoplay"
+            />
+          </div>
+          <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+            <span>Production deployment: rbth.vercel.app</span>
+            <div className="flex items-center gap-4">
+              <a
+                href="https://rbth.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent hover:underline flex items-center gap-1 font-medium"
+              >
+                Open in new tab →
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 4. More Projects & Tools Navigation */}
       <footer className="pt-8 border-t border-border flex flex-col gap-4">
         <h3 className="text-xl font-bold text-foreground" style={{ fontFamily: "'Google Sans', sans-serif" }}>

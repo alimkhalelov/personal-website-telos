@@ -40,7 +40,7 @@ export interface ProjectDetail {
   tldr: string;
   headline: string;
   demoUrl: string;
-  demoType: "wiki" | "presentation" | "skill-visualizer" | "styleref" | "bloobs" | "teamwork" | "boost" | "tempo" | "ocus" | "residual-intellect" | "goal-classifier" | "nebuly";
+  demoType: "wiki" | "presentation" | "skill-visualizer" | "styleref" | "bloobs" | "teamwork" | "boost" | "tempo" | "ocus" | "residual-intellect" | "goal-classifier" | "nebuly" | "rabbithole";
   demoLabel: string;
   badges: string[];
   overview: string;
@@ -52,6 +52,7 @@ export interface ProjectDetail {
   aspectRatio?: "9/16" | "16/9";
   videoSrc?: string;
   videoPoster?: string;
+  videos?: { src: string; poster?: string; label?: string }[];
   screenshots?: string[];
   visualizer: {
     heroTitle: string;
@@ -842,6 +843,183 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
           { label: "OHLC candle generator produces valid non-negative ranges", passed: true, assertion: "high >= max(open, close) && low <= min(open, close)" },
           { label: "Widescreen video container maintains locked 16:9 aspect ratio", passed: true, assertion: "aspectRatio === 16/9" },
           { label: "Scroll observer triggers active chapter change within 50ms", passed: true, assertion: "observerLatency <= 50" },
+        ],
+      },
+    ],
+  },
+  // 0e. Rabbithole (Social Feed for Living Mini-Apps & FigJam Studio)
+  {
+    slug: "rabbithole",
+    command: "/rabbithole",
+    title: "Rabbithole",
+    subtitle: "Living Apps Social Feed & Multiplayer FigJam Studio",
+    headline: "Spin JTBD Idea Roulette slots or type a prompt to build, remix, and co-edit live A2UI mini-apps on an infinite FigJam canvas",
+    category: "app",
+    tag: "Living Apps Feed & AI Canvas",
+    accentColor: "#38bdf8",
+    accentGradient: "from-sky-500/20 via-zinc-700/10 to-transparent",
+    initiationDate: "2026-11-26",
+    dateDisplay: "Nov 2026",
+    timeAgo: "Today",
+    thumbnailSrc: "/projects/rabbithole/01-feed-hero.webp",
+    iconSrc: "/projects/rabbithole/icon.svg",
+    tldr: "A zero-backend social feed where posts are working mini-applications instead of static screenshots. Combines a 24-block A2UI component engine, a JTBD Idea Roulette composer (29 jobs, 24 contexts, 24 frictions), four visual skins, and a FigJam canvas studio with dual-model Gemini voice and worker-cursor co-editing.",
+    demoUrl: "https://rbth.vercel.app",
+    demoType: "rabbithole",
+    demoLabel: "Launch Rabbithole Feed",
+    badges: ["24 A2UI Blocks", "JTBD Idea Roulette", "FigJam Canvas Studio", "Gemini Live Voice", "Worker Bot Cursors", "HTML Sandbox", "4 Visual Skins"],
+    overview: "Rabbithole turns a social stream into an interactive app playground. Users describe an idea in 280 characters, paste raw HTML that auto-resizes inside a sandboxed iframe, or spin the JTBD Idea Roulette to generate working checklists, sliders, tables, polls, and swipe decks. Every post opens in a split-screen FigJam canvas where voice commands and colored AI worker cursors edit individual blocks directly.",
+    generativeTheme: "neon-cyan",
+    isPublic: true,
+    appStoreLayout: true,
+    aspectRatio: "16/9",
+    videoSrc: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-launch-brag.mp4",
+    videoPoster: "/projects/rabbithole/00-brag-poster.jpg",
+    videos: [
+      {
+        src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-launch-brag.mp4",
+        poster: "/projects/rabbithole/00-brag-poster.jpg",
+        label: "Launch Film",
+      },
+      {
+        src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-avatar-remix.mp4",
+        poster: "/projects/rabbithole/00-avatar-remix-poster.jpg",
+        label: "Avatar Remix",
+      },
+      {
+        src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-tokyo-trip.mp4",
+        poster: "/projects/rabbithole/00-tokyo-trip-poster.jpg",
+        label: "Tokyo Trip",
+      },
+      {
+        src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-brand-loop.mp4",
+        poster: "/projects/rabbithole/00-brand-loop-poster.jpg",
+        label: "Brand Loop",
+      },
+    ],
+    screenshots: [
+      "/projects/rabbithole/01-feed-hero.webp",
+      "/projects/rabbithole/02-jtbd-roulette.webp",
+      "/projects/rabbithole/03-figjam-canvas.webp",
+    ],
+    visualizer: {
+      heroTitle: "RABBITHOLE_LIVING_APPS_ENGINE",
+      subNamespace: "rabbithole.a2ui.canvas.v1",
+      nodes: [
+        {
+          id: "node-1",
+          step: "01",
+          title: "JTBD Roulette & Prompt Composer",
+          accent: "text-sky-400",
+          description: [
+            "Pairs 29 jobs with 24 contexts and 24 frictions through a compatibility tag graph",
+            "Reconciles context and friction slots automatically when the job changes",
+            "Accepts 280-character natural prompts or raw HTML snippets for sandbox mounting",
+          ],
+        },
+        {
+          id: "node-2",
+          step: "02",
+          title: "24-Block A2UI Renderer",
+          accent: "text-emerald-400",
+          description: [
+            "Renders KPI rows, budget breakdowns, sliders, swipe decks, polls, and tables",
+            "Unfolds newly generated and remixed blocks with a 3D origami hinge reveal",
+            "Surfaces contextual next-app suggestions after completing card interactions",
+          ],
+        },
+        {
+          id: "node-3",
+          step: "03",
+          title: "Sandboxed HTML & Pointer Relay",
+          accent: "text-indigo-400",
+          description: [
+            "Auto-resizes embedded HTML widgets via ResizeObserver and postMessage",
+            "Relays desktop pointer coordinates so the bot cursor tracks seamlessly across iframes",
+            "Applies Dark, Paper, Retro, and Blueprint skins across feed and fullscreen views",
+          ],
+        },
+        {
+          id: "node-4",
+          step: "04",
+          title: "FigJam Studio & Dual-Model AI",
+          accent: "text-amber-400",
+          description: [
+            "Opens split-screen pan/zoom canvas (0.35x to 2.2x) with ink, shapes, and sticky notes",
+            "Streams live voice and hover context to gemini-3.1-flash-live-preview",
+            "Dispatches colored worker cursors via gemini-3-flash-preview with offline local fallback",
+          ],
+        },
+      ],
+    },
+    specSDD: {
+      inputs: [
+        "Natural language app prompt (up to 280 characters) or JTBD Idea Roulette slot combination",
+        "Raw HTML, CSS, SVG, or script snippets pasted directly into the composer",
+        "Canvas annotations: sticky notes, curved connectors, marker ink strokes, and comment pins",
+        "Live bidirectional voice commands and optional user-stored Gemini API key",
+      ],
+      outputs: [
+        "Interactive feed post rendered from 24 structured A2UI block types",
+        "Auto-resized sandboxed HTML embed with cross-iframe pointer tracking",
+        "Split-screen FigJam canvas workspace with targeted AI worker-cursor edits",
+        "Switchable Dark, Paper, Retro, and Blueprint surface skins with Tone.js micro-SFX",
+      ],
+      invariants: [
+        "Every generated JTBD roulette sentence keeps compatible job, context, and friction tags",
+        "Embedded HTML sandboxes auto-resize cleanly without scrollbars or clipped controls",
+        "All creation, remixing, and canvas editing flows run 100% locally offline when no API key is set",
+        "Single-file zero-backend SPA preserves API credentials strictly in obfuscated browser localStorage",
+      ],
+      coreEngine: "A2UI Block Runtime, JTBD Compatibility Graph & Dual-Model FigJam Canvas Engine",
+      dataStructures: [
+        "interface FeedPost { id: string; author: string; prompt: string; skin: 'dark' | 'paper' | 'retro' | 'blueprint'; blocks: A2UIBlock[]; }",
+        "interface JtbdSlotGraph { jobs: JtbdJob[]; contexts: JtbdOption[]; frictions: JtbdOption[]; }",
+        "interface CanvasPin { id: string; x: number; y: number; targetBlockId: string; status: 'queued' | 'editing' | 'done'; }",
+      ],
+      stateMachine: [
+        "COMPOSER_IDLE -> ROULETTE_OR_PROMPT -> ORIGAMI_REVEAL -> INTERACTIVE_FEED -> CANVAS_PORTHOLE -> WORKER_CURSOR_MUTATION",
+      ],
+    },
+    buildChecklist: [
+      {
+        phase: "Phase 1: Composer & A2UI Runtime",
+        tasks: [
+          { label: "Build JTBD Idea Roulette compatibility graph (29 jobs, 24 contexts, 24 frictions)", done: true },
+          { label: "Implement 24 interactive A2UI block renderers with origami reveal animation", done: true },
+          { label: "Add Sandboxed HTML embed pipeline with ResizeObserver and pointer relay", done: true },
+        ],
+      },
+      {
+        phase: "Phase 2: FigJam Canvas & Dual-Model AI",
+        tasks: [
+          { label: "Build split-screen FigJam canvas porthole with pan/zoom, ink, stamps, and connectors", done: true },
+          { label: "Wire live voice session (gemini-3.1-flash-live-preview) and worker edits (gemini-3-flash-preview)", done: true },
+          { label: "Add deterministic local scoring and mutation fallback for offline operation", done: true },
+        ],
+      },
+      {
+        phase: "Phase 3: Showcase Media & CDN Delivery",
+        tasks: [
+          { label: "Publish four 16:9 demo and brand videos to Vercel Blob CDN", done: true },
+          { label: "Capture 16:9 widescreen screenshots of feed, roulette, and FigJam studio", done: true },
+          { label: "Embed live rbth.vercel.app viewport and multi-video showcase on portfolio", done: true },
+        ],
+      },
+    ],
+    testChecklist: [
+      {
+        suite: "JTBD Graph & A2UI Rendering",
+        tests: [
+          { label: "Changing job slot automatically reconciles incompatible context or friction values", passed: true, assertion: "assert(isSlotCombinationCompatible(job, context, friction) === true)" },
+          { label: "HTML sandbox auto-resizes to embedded document height via rh-embed-resize", passed: true, assertion: "assert(iframe.style.height === payload.height + 'px')" },
+        ],
+      },
+      {
+        suite: "Canvas & Offline Resilience",
+        tests: [
+          { label: "Canvas porthole opens split-screen at >= 768px and fullscreen below 768px", passed: true, assertion: "assert(porthole.classList.contains('open'))" },
+          { label: "Local fallback generates and mutates A2UI blocks when no API key is configured", passed: true, assertion: "assert(scoreCatalogWithDecision1(prompt).length > 0)" },
         ],
       },
     ],

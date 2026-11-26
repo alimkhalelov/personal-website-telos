@@ -59,6 +59,7 @@ export function ProjectsFeed({ initialProjects }: ProjectsFeedProps) {
                   aspectRatio={project.aspectRatio || "9/16"}
                   videoSrc={project.videoSrc}
                   videoPoster={project.videoPoster}
+                  videos={project.videos}
                   screenshots={project.screenshots || [
                     "/projects/tempo/01-tempo-brand-hero.png",
                     "/projects/tempo/02-crush-fatigue.png",
