@@ -80,9 +80,12 @@ export function LeftRailSectionIndicator() {
     }
   }, [hasEntered, syncBaseline]);
 
-  // Track active section on scroll
+  // Track active section on scroll (throttled via rAF to avoid layout thrashing)
   React.useEffect(() => {
-    const handleScroll = () => {
+    let rafId = 0;
+
+    const updateActive = () => {
+      rafId = 0;
       const projectsEl = document.getElementById("projects");
       const resumeEl = document.getElementById("resume");
       const postsEl = document.getElementById("posts");
@@ -106,9 +109,18 @@ export function LeftRailSectionIndicator() {
       }
     };
 
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActive);
+      }
+    };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    updateActive();
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const currentSection = SECTIONS.find((s) => s.id === activeId) || SECTIONS[1];

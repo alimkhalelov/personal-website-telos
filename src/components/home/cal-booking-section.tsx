@@ -19,30 +19,32 @@ const CAL_NAMESPACE = "30min";
  * so the calendar sits directly inside a single frosted One UI glass surface.
  */
 export function CalBookingSection() {
+  const sectionRef = React.useRef<HTMLElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [calReady, setCalReady] = React.useState(false);
 
   React.useEffect(() => {
+    const section = sectionRef.current;
     const container = containerRef.current;
-    if (!container) return;
+    if (!section || !container) return;
 
-    container.innerHTML = "";
-    setCalReady(false);
-
-    const observer = new MutationObserver(() => {
+    let started = false;
+    let fallbackTimer: number | null = null;
+    const mutationObserver = new MutationObserver(() => {
       const iframe = container.querySelector("iframe");
       if (iframe) {
         iframe.addEventListener("load", () => setCalReady(true), { once: true });
         window.setTimeout(() => setCalReady(true), 1200);
-        observer.disconnect();
+        mutationObserver.disconnect();
       }
     });
-    observer.observe(container, { childList: true, subtree: true });
-
-    const fallbackTimer = window.setTimeout(() => setCalReady(true), 5000);
 
     const initCal = () => {
-      if (typeof window === "undefined") return;
+      if (started || typeof window === "undefined") return;
+      started = true;
+      container.innerHTML = "";
+      mutationObserver.observe(container, { childList: true, subtree: true });
+      fallbackTimer = window.setTimeout(() => setCalReady(true), 5000);
 
       if (!window.Cal) {
         (function (C: any, A: string, L: string) {
@@ -121,16 +123,26 @@ export function CalBookingSection() {
       }
     };
 
-    initCal();
+    const viewportObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          initCal();
+          viewportObserver.disconnect();
+        }
+      },
+      { rootMargin: "450px" }
+    );
+    viewportObserver.observe(section);
 
     return () => {
-      observer.disconnect();
-      window.clearTimeout(fallbackTimer);
+      viewportObserver.disconnect();
+      mutationObserver.disconnect();
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
     };
   }, []);
 
   return (
-    <section id="book-call" className="flex flex-col gap-6 pt-2">
+    <section ref={sectionRef} id="book-call" className="flex flex-col gap-6 pt-2">
       <DockingHeader
         sectionId="book-call"
         title="Book a Call"

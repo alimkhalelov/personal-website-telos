@@ -33,49 +33,98 @@ interface AppStoreVideoCardProps {
   label?: string;
   is169: boolean;
   title: string;
+  scrollRootRef: React.RefObject<HTMLDivElement | null>;
 }
 
-function AppStoreVideoCard({ src, poster, label, is169, title }: AppStoreVideoCardProps) {
+function AppStoreVideoCard({
+  src,
+  poster,
+  label,
+  is169,
+  title,
+  scrollRootRef,
+}: AppStoreVideoCardProps) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
   const [isFrameReady, setIsFrameReady] = React.useState(false);
+  const [activeSrc, setActiveSrc] = React.useState<string | undefined>(undefined);
 
-  // Auto-play when visible, pause when scrolled out of view
+  // Dual-axis visibility: only attach src & play when visible BOTH vertically (viewport)
+  // and horizontally (inside scrollRootRef) and settled for 180ms so fast scrolling
+  // never triggers concurrent 1080p network downloads or video decoder stalls.
   React.useEffect(() => {
-    const video = videoRef.current;
     const container = containerRef.current;
-    if (!video || !container) return;
+    const scrollRoot = scrollRootRef.current;
+    if (!container) return;
 
-    if (video.readyState >= 2) {
-      setIsFrameReady(true);
+    let verticalVisible = false;
+    let horizontalVisible = !scrollRoot;
+    let settleTimer: number | null = null;
+
+    const syncPlayback = () => {
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+
+      const shouldPlay = verticalVisible && horizontalVisible;
+      const video = videoRef.current;
+
+      if (shouldPlay) {
+        settleTimer = window.setTimeout(() => {
+          setActiveSrc((prev) => prev || src);
+          requestAnimationFrame(() => {
+            const v = videoRef.current;
+            if (!v) return;
+            v.play()
+              .then(() => setIsPlaying(true))
+              .catch(() => {
+                v.muted = true;
+                setIsMuted(true);
+                v.play().then(() => setIsPlaying(true)).catch(() => {});
+              });
+          });
+        }, 180);
+      } else if (video && !video.paused) {
+        video.pause();
+        setIsPlaying(false);
+      }
+    };
+
+    const verticalObserver = new IntersectionObserver(
+      ([entry]) => {
+        verticalVisible = entry.isIntersecting;
+        syncPlayback();
+      },
+      { threshold: 0.35 }
+    );
+    verticalObserver.observe(container);
+
+    let horizontalObserver: IntersectionObserver | null = null;
+    if (scrollRoot) {
+      horizontalObserver = new IntersectionObserver(
+        ([entry]) => {
+          horizontalVisible = entry.isIntersecting;
+          syncPlayback();
+        },
+        { root: scrollRoot, threshold: 0.45 }
+      );
+      horizontalObserver.observe(container);
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          video.play().then(() => {
-            setIsPlaying(true);
-          }).catch(() => {
-            // Browser autoplay policy requires muted
-            video.muted = true;
-            setIsMuted(true);
-            video.play().then(() => setIsPlaying(true)).catch(() => {});
-          });
-        } else {
-          video.pause();
-          setIsPlaying(false);
-        }
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
+      verticalObserver.disconnect();
+      horizontalObserver?.disconnect();
+    };
+  }, [src, scrollRootRef]);
 
   const togglePlay = () => {
+    if (!activeSrc) {
+      setActiveSrc(src);
+    }
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
@@ -99,7 +148,9 @@ function AppStoreVideoCard({ src, poster, label, is169, title }: AppStoreVideoCa
     <div
       ref={containerRef}
       onClick={togglePlay}
-      className={`relative flex-none overflow-hidden bg-neutral-950 skeleton-shimmer snap-start group cursor-pointer select-none ${
+      className={`relative flex-none overflow-hidden bg-neutral-950 snap-start group cursor-pointer select-none ${
+        poster ? "" : "skeleton-shimmer"
+      } ${
         is169
           ? "w-[300px] sm:w-[420px] md:w-[480px] aspect-video rounded-[20px]"
           : "w-[205px] sm:w-[245px] md:w-[280px] aspect-[9/16] rounded-[24px]"
@@ -107,26 +158,27 @@ function AppStoreVideoCard({ src, poster, label, is169, title }: AppStoreVideoCa
     >
       <video
         ref={videoRef}
-        src={src}
+        src={activeSrc}
         poster={poster}
-        autoPlay
         playsInline
         loop
         muted={isMuted}
-        preload="metadata"
+        preload="none"
         onLoadedData={() => setIsFrameReady(true)}
         onCanPlay={() => setIsFrameReady(true)}
         className="w-full h-full object-cover"
         aria-label={`${title} launch video preview`}
       />
 
-      {/* Non-blocking shimmer veil while initial video frame buffers */}
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 skeleton-shimmer pointer-events-none transition-opacity duration-300 ${
-          isFrameReady ? "opacity-0" : "opacity-35"
-        }`}
-      />
+      {/* Non-blocking shimmer veil only when no poster exists and stream hasn't decoded yet */}
+      {!poster && (
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 skeleton-shimmer pointer-events-none transition-opacity duration-300 ${
+            isFrameReady ? "opacity-0" : "opacity-35"
+          }`}
+        />
+      )}
 
       {/* Center Play Icon when paused */}
       {!isPlaying && (
@@ -183,6 +235,7 @@ function AppStoreScreenshotCard({
         unoptimized={true}
         loading="eager"
         decoding="async"
+        onLoad={(e) => e.currentTarget.parentElement?.classList.remove("skeleton-shimmer")}
         sizes={
           is169
             ? "(max-width: 640px) 300px, (max-width: 1024px) 420px, 480px"
@@ -276,6 +329,7 @@ export function AppStoreProjectCard({
             src={iconSrc}
             alt={`${title} App Icon`}
             fill
+            onLoad={(e) => e.currentTarget.parentElement?.classList.remove("skeleton-shimmer")}
             className="object-cover"
             priority={priority}
           />
@@ -350,6 +404,7 @@ export function AppStoreProjectCard({
               label={video.label}
               is169={aspectRatio === "16/9"}
               title={title}
+              scrollRootRef={scrollContainerRef}
             />
           ))}
 

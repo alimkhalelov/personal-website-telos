@@ -1,75 +1,87 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
- * Плавающий оверлейный скроллбар в стиле iOS / macOS:
- * - Нативный системный скроллбар Windows полностью скрыт (display: none).
- * - Бегунок появляется ТОЛЬКО во время активного скролла как матовая стеклянная капсула.
- * - Плавно затухает через 700мс после остановки.
- * - Не резервирует место, не создает полос справа.
+ * Floating iOS/macOS-style overlay scrollbar:
+ * - Native system scrollbar is hidden via CSS.
+ * - Updates transform and opacity directly on DOM refs inside requestAnimationFrame
+ *   so scrolling triggers zero React re-renders.
  */
 export function ScrollController() {
-  const [isScrolling, setIsScrolling] = useState(false);
-  const [thumbTop, setThumbTop] = useState(0);
-  const [thumbHeight, setThumbHeight] = useState(40);
-  const [isScrollable, setIsScrollable] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const updateMetrics = () => {
-      const scrollHeight = document.documentElement.scrollHeight;
-      const clientHeight = window.innerHeight;
-      const scrollable = scrollHeight > clientHeight + 10;
-      setIsScrollable(scrollable);
+    let hideTimeout: number | null = null;
+    let rafId = 0;
+    let cachedScrollHeight = 0;
+    let cachedClientHeight = 0;
+    let cachedThumbHeight = 40;
+    let cachedScrollable = false;
 
-      if (scrollable) {
-        const height = Math.max(36, (clientHeight / scrollHeight) * clientHeight);
-        setThumbHeight(height);
-        const maxScroll = scrollHeight - clientHeight;
-        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        setThumbTop(progress * (clientHeight - height));
+    const measure = () => {
+      cachedScrollHeight = document.documentElement.scrollHeight;
+      cachedClientHeight = window.innerHeight;
+      cachedScrollable = cachedScrollHeight > cachedClientHeight + 10;
+      if (cachedScrollable) {
+        cachedThumbHeight = Math.max(36, (cachedClientHeight / cachedScrollHeight) * cachedClientHeight);
+        if (thumbRef.current) {
+          thumbRef.current.style.height = `${cachedThumbHeight}px`;
+        }
+      } else if (trackRef.current) {
+        trackRef.current.style.opacity = "0";
       }
+    };
+
+    const paintPosition = () => {
+      rafId = 0;
+      if (!cachedScrollable || !trackRef.current || !thumbRef.current) return;
+      const maxScroll = Math.max(1, cachedScrollHeight - cachedClientHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const top = progress * (cachedClientHeight - cachedThumbHeight);
+      thumbRef.current.style.transform = `translate3d(0, ${top}px, 0)`;
+      trackRef.current.style.opacity = "1";
     };
 
     const handleScroll = () => {
-      updateMetrics();
-      setIsScrolling(true);
-
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+      if (!cachedScrollable) measure();
+      if (!rafId) {
+        rafId = requestAnimationFrame(paintPosition);
       }
-
-      timeoutRef.current = setTimeout(() => {
-        setIsScrolling(false);
+      if (hideTimeout !== null) {
+        window.clearTimeout(hideTimeout);
+      }
+      hideTimeout = window.setTimeout(() => {
+        if (trackRef.current) {
+          trackRef.current.style.opacity = "0";
+        }
       }, 700);
     };
 
+    measure();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", updateMetrics);
-    updateMetrics();
+    window.addEventListener("resize", measure, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", updateMetrics);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      window.removeEventListener("resize", measure);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (hideTimeout !== null) window.clearTimeout(hideTimeout);
     };
   }, []);
 
-  if (!isScrollable) return null;
-
   return (
     <div
+      ref={trackRef}
       aria-hidden="true"
       className="fixed top-0 right-1 sm:right-1.5 bottom-0 w-1.5 pointer-events-none z-50 transition-opacity duration-300"
-      style={{ opacity: isScrolling ? 1 : 0 }}
+      style={{ opacity: 0 }}
     >
       <div
-        className="w-1 sm:w-1.5 rounded-full bg-white/40 dark:bg-white/45 backdrop-blur-md shadow-xs transition-transform duration-75 ease-out"
-        style={{
-          height: `${thumbHeight}px`,
-          transform: `translateY(${thumbTop}px)`,
-        }}
+        ref={thumbRef}
+        className="w-1 sm:w-1.5 rounded-full bg-white/40 dark:bg-white/45 shadow-xs"
+        style={{ height: "40px", transform: "translate3d(0, 0, 0)", willChange: "transform" }}
       />
     </div>
   );
