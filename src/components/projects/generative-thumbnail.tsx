@@ -49,7 +49,7 @@ export function GenerativeThumbnail({
   const isGif = imageSrc.endsWith(".gif");
 
   return (
-    <div className={`relative w-full h-full overflow-hidden bg-[#0a0d12] select-none group ${className}`}>
+    <div className={`relative w-full h-full overflow-hidden bg-[#0a0d12] skeleton-shimmer select-none group ${className}`}>
       {/* 1. High-Impact YouTube Thumbnail Image with Smooth Cinematic Hover */}
       <Image
         src={imageSrc}

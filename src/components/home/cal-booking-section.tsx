@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { DockingHeader } from "@/components/home/docking-header";
+import { Skeleton } from "@/components/ui/skeleton";
 
 declare global {
   interface Window {
@@ -19,12 +20,26 @@ const CAL_NAMESPACE = "30min";
  */
 export function CalBookingSection() {
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const [calReady, setCalReady] = React.useState(false);
 
   React.useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     container.innerHTML = "";
+    setCalReady(false);
+
+    const observer = new MutationObserver(() => {
+      const iframe = container.querySelector("iframe");
+      if (iframe) {
+        iframe.addEventListener("load", () => setCalReady(true), { once: true });
+        window.setTimeout(() => setCalReady(true), 1200);
+        observer.disconnect();
+      }
+    });
+    observer.observe(container, { childList: true, subtree: true });
+
+    const fallbackTimer = window.setTimeout(() => setCalReady(true), 5000);
 
     const initCal = () => {
       if (typeof window === "undefined") return;
@@ -107,6 +122,11 @@ export function CalBookingSection() {
     };
 
     initCal();
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallbackTimer);
+    };
   }, []);
 
   return (
@@ -127,7 +147,29 @@ export function CalBookingSection() {
         }
       />
 
-      <div className="w-full rounded-[24px] border border-white/20 bg-slate-950/38 backdrop-blur-2xl overflow-hidden shadow-[0_8px_32px_0_rgba(0,0,0,0.22)]">
+      <div className="relative w-full min-h-[420px] rounded-[24px] border border-white/20 bg-slate-950/38 backdrop-blur-2xl overflow-hidden shadow-[0_8px_32px_0_rgba(0,0,0,0.22)]">
+        {!calReady && (
+          <div aria-hidden="true" className="p-6 sm:p-8 flex flex-col gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-5 w-40 rounded-md" />
+                <Skeleton className="h-4 w-56 rounded-md" />
+              </div>
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-8 w-16 rounded-lg" />
+                <Skeleton className="h-8 w-16 rounded-lg" />
+              </div>
+            </div>
+            <div className="grid grid-cols-7 gap-2.5">
+              {Array.from({ length: 7 }).map((_, i) => (
+                <Skeleton key={`hdr-${i}`} className="h-4 rounded" />
+              ))}
+              {Array.from({ length: 28 }).map((_, i) => (
+                <Skeleton key={`cell-${i}`} className="h-10 rounded-xl" />
+              ))}
+            </div>
+          </div>
+        )}
         <div
           ref={containerRef}
           id="my-cal-inline-30min"

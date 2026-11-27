@@ -27,6 +27,10 @@ export function FeaturedProjectsStrip({ className = "", order }: FeaturedProject
       const posB = idxB === -1 ? 999 : idxB;
       return posA - posB;
     });
+  } else {
+    featuredAppProjects = [...featuredAppProjects].sort((a, b) =>
+      b.initiationDate.localeCompare(a.initiationDate)
+    );
   }
   const privateProjects = projects.filter((p) => !p.appStoreLayout || p.isPublic === false);
 

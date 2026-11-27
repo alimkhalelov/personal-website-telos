@@ -40,12 +40,17 @@ function AppStoreVideoCard({ src, poster, label, is169, title }: AppStoreVideoCa
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
+  const [isFrameReady, setIsFrameReady] = React.useState(false);
 
   // Auto-play when visible, pause when scrolled out of view
   React.useEffect(() => {
     const video = videoRef.current;
     const container = containerRef.current;
     if (!video || !container) return;
+
+    if (video.readyState >= 2) {
+      setIsFrameReady(true);
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -94,7 +99,7 @@ function AppStoreVideoCard({ src, poster, label, is169, title }: AppStoreVideoCa
     <div
       ref={containerRef}
       onClick={togglePlay}
-      className={`relative flex-none overflow-hidden bg-neutral-950 snap-start group cursor-pointer select-none ${
+      className={`relative flex-none overflow-hidden bg-neutral-950 skeleton-shimmer snap-start group cursor-pointer select-none ${
         is169
           ? "w-[300px] sm:w-[420px] md:w-[480px] aspect-video rounded-[20px]"
           : "w-[205px] sm:w-[245px] md:w-[280px] aspect-[9/16] rounded-[24px]"
@@ -109,8 +114,18 @@ function AppStoreVideoCard({ src, poster, label, is169, title }: AppStoreVideoCa
         loop
         muted={isMuted}
         preload="metadata"
+        onLoadedData={() => setIsFrameReady(true)}
+        onCanPlay={() => setIsFrameReady(true)}
         className="w-full h-full object-cover"
         aria-label={`${title} launch video preview`}
+      />
+
+      {/* Non-blocking shimmer veil while initial video frame buffers */}
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 skeleton-shimmer pointer-events-none transition-opacity duration-300 ${
+          isFrameReady ? "opacity-0" : "opacity-35"
+        }`}
       />
 
       {/* Center Play Icon when paused */}
@@ -155,7 +170,7 @@ function AppStoreScreenshotCard({
 }) {
   return (
     <div
-      className={`relative flex-none overflow-hidden bg-neutral-950 snap-start transition-all ${
+      className={`relative flex-none overflow-hidden bg-neutral-950 skeleton-shimmer snap-start transition-all ${
         is169
           ? "w-[300px] sm:w-[420px] md:w-[480px] aspect-video rounded-[20px]"
           : "w-[205px] sm:w-[245px] md:w-[280px] aspect-[9/16] rounded-[24px]"
@@ -256,7 +271,7 @@ export function AppStoreProjectCard({
       {/* 1. Header: Icon in squircle + Title & Subtitle */}
       <div ref={headerRef} className="flex items-center gap-4 sm:gap-5 min-w-0">
         {/* App Icon (Apple Squircle rounded-[22%]) - Borderless clean luxury */}
-        <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-[22%] overflow-hidden">
+        <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-[22%] overflow-hidden skeleton-shimmer">
           <Image
             src={iconSrc}
             alt={`${title} App Icon`}

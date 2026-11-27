@@ -852,10 +852,10 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
     slug: "rabbithole",
     command: "/rabbithole",
     title: "Rabbithole",
-    subtitle: "Living Apps Social Feed & Multiplayer FigJam Studio",
+    subtitle: "Make fun mini-apps for life and friends in 5s",
     headline: "Spin JTBD Idea Roulette slots or type a prompt to build, remix, and co-edit live A2UI mini-apps on an infinite FigJam canvas",
     category: "app",
-    tag: "Living Apps Feed & AI Canvas",
+    tag: "Living Apps Feed and AI Canvas",
     accentColor: "#38bdf8",
     accentGradient: "from-sky-500/20 via-zinc-700/10 to-transparent",
     initiationDate: "2026-11-26",
@@ -917,7 +917,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         {
           id: "node-1",
           step: "01",
-          title: "JTBD Roulette & Prompt Composer",
+          title: "JTBD Roulette and Prompt Composer",
           accent: "text-sky-400",
           description: [
             "Pairs 29 jobs with 24 contexts and 24 frictions through a compatibility tag graph",
@@ -939,7 +939,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         {
           id: "node-3",
           step: "03",
-          title: "Sandboxed HTML & Pointer Relay",
+          title: "Sandboxed HTML and Pointer Relay",
           accent: "text-indigo-400",
           description: [
             "Auto-resizes embedded HTML widgets via ResizeObserver and postMessage",
@@ -950,7 +950,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         {
           id: "node-4",
           step: "04",
-          title: "FigJam Studio & Dual-Model AI",
+          title: "FigJam Studio and Dual-Model AI",
           accent: "text-amber-400",
           description: [
             "Opens split-screen pan/zoom canvas (0.35x to 2.2x) with ink, shapes, and sticky notes",
@@ -979,7 +979,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         "All creation, remixing, and canvas editing flows run 100% locally offline when no API key is set",
         "Single-file zero-backend SPA preserves API credentials strictly in obfuscated browser localStorage",
       ],
-      coreEngine: "A2UI Block Runtime, JTBD Compatibility Graph & Dual-Model FigJam Canvas Engine",
+      coreEngine: "A2UI Block Runtime, JTBD Compatibility Graph, and Dual-Model FigJam Canvas Engine",
       dataStructures: [
         "interface FeedPost { id: string; author: string; prompt: string; skin: 'dark' | 'paper' | 'retro' | 'blueprint'; blocks: A2UIBlock[]; }",
         "interface JtbdSlotGraph { jobs: JtbdJob[]; contexts: JtbdOption[]; frictions: JtbdOption[]; }",
@@ -991,7 +991,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
     },
     buildChecklist: [
       {
-        phase: "Phase 1: Composer & A2UI Runtime",
+        phase: "Phase 1: Composer and A2UI Runtime",
         tasks: [
           { label: "Build JTBD Idea Roulette compatibility graph (29 jobs, 24 contexts, 24 frictions)", done: true },
           { label: "Implement 24 interactive A2UI block renderers with origami reveal animation", done: true },
@@ -999,7 +999,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         ],
       },
       {
-        phase: "Phase 2: FigJam Canvas & Dual-Model AI",
+        phase: "Phase 2: FigJam Canvas and Dual-Model AI",
         tasks: [
           { label: "Build split-screen FigJam canvas porthole with pan/zoom, ink, stamps, and connectors", done: true },
           { label: "Wire live voice session (gemini-3.1-flash-live-preview) and worker edits (gemini-3-flash-preview)", done: true },
@@ -1007,24 +1007,24 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         ],
       },
       {
-        phase: "Phase 3: Showcase Media & CDN Delivery",
+        phase: "Phase 3: Showcase Media and CDN Delivery",
         tasks: [
-          { label: "Publish four 16:9 demo and brand videos to Vercel Blob CDN", done: true },
-          { label: "Capture 16:9 widescreen screenshots of feed, roulette, and FigJam studio", done: true },
+          { label: "Publish six 16:9 demo and brand videos to Vercel Blob CDN", done: true },
+          { label: "Capture 16:9 widescreen FigJam studio screenshot", done: true },
           { label: "Embed live rbth.vercel.app viewport and multi-video showcase on portfolio", done: true },
         ],
       },
     ],
     testChecklist: [
       {
-        suite: "JTBD Graph & A2UI Rendering",
+        suite: "JTBD Graph and A2UI Rendering",
         tests: [
           { label: "Changing job slot automatically reconciles incompatible context or friction values", passed: true, assertion: "assert(isSlotCombinationCompatible(job, context, friction) === true)" },
           { label: "HTML sandbox auto-resizes to embedded document height via rh-embed-resize", passed: true, assertion: "assert(iframe.style.height === payload.height + 'px')" },
         ],
       },
       {
-        suite: "Canvas & Offline Resilience",
+        suite: "Canvas and Offline Resilience",
         tests: [
           { label: "Canvas porthole opens split-screen at >= 768px and fullscreen below 768px", passed: true, assertion: "assert(porthole.classList.contains('open'))" },
           { label: "Local fallback generates and mutates A2UI blocks when no API key is configured", passed: true, assertion: "assert(scoreCatalogWithDecision1(prompt).length > 0)" },
@@ -2578,7 +2578,9 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
 ];
 
 export function getAllProjects(): ProjectDetail[] {
-  return SHOWCASE_PROJECTS;
+  return [...SHOWCASE_PROJECTS].sort((a, b) =>
+    b.initiationDate.localeCompare(a.initiationDate)
+  );
 }
 
 export function getProjectBySlug(slug: string): ProjectDetail | undefined {

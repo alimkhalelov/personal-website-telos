@@ -19,7 +19,7 @@ Minimalistic personal portfolio website with articles for a Demiurge/Vibecoder (
 - `public/projects/ocus`: 16:9 panoramic App Store marketing screenshots & authentic brand icon for unified Ocus (Landing & Platform).
 - `public/projects/residual-intellect`: 16:9 widescreen screenshots & authentic brand icon for Residual Intellect (Telegram Channel Promo Landing).
 - `public/projects/goal-classifier`: 16:9 widescreen screenshots & authentic brand icon for Plain — The Simple Planner (Minimalist Goal Clarification & Execution Diagnosis Workspace).
-- `public/projects/rabbithole`: 16:9 widescreen screenshots, video posters, and brand icon for Rabbithole (Living Apps Feed & FigJam Canvas Studio) paired with 4 videos hosted on Vercel Blob CDN.
+- `public/projects/rabbithole`: 16:9 widescreen screenshots, video posters, and brand icon for Rabbithole (Living Apps Feed and FigJam Canvas Studio) paired with 6 videos hosted on Vercel Blob CDN.
 - `src/components/resume/resume-section.tsx`: Authentic Resume section with executive profile, work history, skill domains, education, honors, and direct PDF downloads.
 - `content/articles`: Local Markdown files (until Outstatic fully configured).
 - **AI-Wiki Master Hook:** When capturing user intent/requirements (`raw/`), compiling project documentation (`wiki/`), recording architectural invariants, or managing the wiki portal — read `.agents/skills/wiki/SKILL.md` and follow its master router.
@@ -49,5 +49,6 @@ Minimalistic personal portfolio website with articles for a Demiurge/Vibecoder (
 - [x] Publish Rabbithole (/projects/rabbithole) in 16:9 App Store layout with 4 Vercel Blob CDN videos, 16:9 screenshots, live rbth.vercel.app runner, and public wiki specs.
 
 ## Known Issues & Fixes
+- **No "&" in App Descriptions**: Never use the ampersand symbol (`&`) in app descriptions, subtitles, or headlines (write `and` or natural phrasing instead).
 - **Vercel AI Streaming**: When streaming raw text back to the client, `result.textStream` (an `AsyncIterable`) MUST be explicitly wrapped in a standard `ReadableStream` on the server before passing to `new Response()`. Passing `AsyncIterable` directly causes Vercel serverless functions to either throw a 500 error or buffer the response and timeout after 10-15s.
 - **Fast-Path Latency Budget**: For asset/media copying and UI wiring tasks, do NOT run open-ended codebase searches or read third-party builder source code. Wire targets directly in single turn. Use `Critic: fast-path` or `Model: flash_lite` to eliminate 10+ minute review stalls.

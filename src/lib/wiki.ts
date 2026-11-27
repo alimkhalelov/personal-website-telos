@@ -139,7 +139,7 @@ export const SYSTEM_ITEMS: WikiItem[] = [
   },
   {
     id: "rabbithole",
-    title: "/rabbithole: Living Apps Social Feed & FigJam Canvas Studio",
+    title: "/rabbithole: Make fun mini-apps for life and friends in 5s",
     summary: "Zero-backend social feed for living A2UI mini-apps with JTBD Idea Roulette, auto-resizing HTML sandboxes, four visual skins, and a FigJam canvas studio powered by Gemini Live voice and worker cursors.",
     category: "systems",
     categoryLabel: "Flagship App",
@@ -147,7 +147,7 @@ export const SYSTEM_ITEMS: WikiItem[] = [
     date: "2026-11-26",
     href: "/projects/rabbithole",
     featured: true,
-    readingTime: "App Specs & Live Demo",
+    readingTime: "App Specs and Live Demo",
     keyTakeaway: "Replaces static social posts with live, remixable 24-block A2UI mini-apps and collaborative AI worker cursors.",
   },
   {
