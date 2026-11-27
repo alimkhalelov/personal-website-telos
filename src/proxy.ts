@@ -1,14 +1,24 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { isAdminRequest } from '@/lib/admin-auth'
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
-  if (!pathname.startsWith('/admin')) {
+
+  // Restrict /projects index and /wiki routes so regular visitors cannot navigate to them
+  if (pathname === '/projects' || pathname === '/wiki' || pathname.startsWith('/wiki/')) {
+    if (isAdminRequest(req)) {
+      return NextResponse.next()
+    }
+    return NextResponse.redirect(new URL('/', req.url))
+  }
+
+  if (!pathname.startsWith('/admin') && !pathname.startsWith('/outstatic')) {
     return NextResponse.next()
   }
 
   const basicAuth = req.headers.get('authorization')
-  
+
   if (basicAuth) {
     const authValue = basicAuth.split(' ')[1]
     const [user, pwd] = atob(authValue).split(':')
@@ -30,5 +40,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/outstatic/:path*'],
+  matcher: ['/admin/:path*', '/outstatic/:path*', '/projects', '/wiki', '/wiki/:path*'],
 }

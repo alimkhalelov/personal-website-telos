@@ -40,15 +40,6 @@ export function FeaturedProjectsStrip({ className = "", order }: FeaturedProject
       <DockingHeader
         sectionId="projects"
         title="Projects"
-        rightAction={
-          <Link
-            href="/projects"
-            className="text-sm font-medium text-white/60 hover:text-white transition-colors !no-underline"
-            style={{ fontFamily: "'Google Sans', sans-serif" }}
-          >
-            View all →
-          </Link>
-        }
       />
 
       {/* Featured Public Apps: Tempo & Ocus in App Store Layout (Clean, No Dividers) */}

@@ -98,8 +98,8 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           {/* Back Arrow button */}
           <div className="flex items-center gap-3">
             <Link
-              href="/projects"
-              aria-label="Back to projects"
+              href="/"
+              aria-label="Back to home"
               className="group inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-all !no-underline sm:absolute sm:-left-12 sm:top-1/2 sm:-translate-y-1/2"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />

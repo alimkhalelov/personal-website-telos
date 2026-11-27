@@ -1,7 +1,6 @@
 import { MetadataRoute } from "next";
 import { getAllProjects } from "@/lib/projects-data";
 import { getSortedArticles } from "@/lib/mdx";
-import { getAllWikiPages } from "@/lib/wiki-loader";
 
 function toIsoDate(value?: string): string {
   if (!value) return new Date().toISOString();
@@ -13,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://alim.dest.page";
   const now = new Date().toISOString();
 
-  // 1. Core Static Landing Routes
+  // 1. Core Static Landing Route
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
@@ -21,18 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1.0,
       images: [`${baseUrl}/icon.png`],
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/wiki`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
     },
   ];
 
@@ -55,14 +42,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  // 4. Public Wiki Pages Only
-  const wikiPages = getAllWikiPages().filter((page) => page.visibility === "public");
-  const wikiRoutes: MetadataRoute.Sitemap = wikiPages.map((page) => ({
-    url: `${baseUrl}/wiki/${page.slug}`,
-    lastModified: toIsoDate(page.last_updated),
-    changeFrequency: "weekly",
-    priority: 0.75,
-  }));
-
-  return [...staticRoutes, ...projectRoutes, ...articleRoutes, ...wikiRoutes];
+  return [...staticRoutes, ...projectRoutes, ...articleRoutes];
 }

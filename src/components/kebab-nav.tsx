@@ -6,16 +6,12 @@ import { usePathname } from "next/navigation";
 import { 
   MoreVertical, 
   X, 
-  FolderKanban, 
-  BookOpen, 
   Home, 
   Sun, 
   Moon, 
   Send, 
   Mail, 
   Sparkles,
-  ShieldCheck,
-  LogOut
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { LanguageToggle } from "./language-toggle";
@@ -120,32 +116,6 @@ export function KebabNav() {
           >
             <Home className="w-4 h-4 text-white/70" />
             <span>Home</span>
-          </Link>
-
-          <Link
-            href="/projects"
-            onClick={() => setIsOpen(false)}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] font-medium transition-all !no-underline ${
-              pathname?.startsWith("/projects")
-                ? "bg-white/15 text-white font-semibold"
-                : "text-white/80 hover:text-white hover:bg-white/10"
-            }`}
-          >
-            <FolderKanban className="w-4 h-4 text-white/70" />
-            <span>Projects</span>
-          </Link>
-
-          <Link
-            href="/wiki"
-            onClick={() => setIsOpen(false)}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] font-medium transition-all !no-underline ${
-              pathname?.startsWith("/wiki")
-                ? "bg-white/15 text-white font-semibold"
-                : "text-white/80 hover:text-white hover:bg-white/10"
-            }`}
-          >
-            <BookOpen className="w-4 h-4 text-white/70" />
-            <span>Wiki Hub</span>
           </Link>
 
           <div className="pt-1.5" />
