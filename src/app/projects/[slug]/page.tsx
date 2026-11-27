@@ -477,42 +477,30 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                   Rabbithole Launch Film &amp; Motion Showcase
                 </h2>
                 <p className="text-base text-muted-foreground font-light">
-                  Four 16:9 reels covering the launch walkthrough, avatar remixing, Tokyo trip planning, and brand motion loop.
+                  Six 16:9 reels covering the brand loop, launch walkthrough, avatar remixing, Tokyo trip planning, feed skins, and FigJam canvas studio.
                 </p>
               </div>
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-neutral-950">
-                <video
-                  src={project.videos[0].src}
-                  poster={project.videos[0].poster}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              {project.videos.length > 1 && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {project.videos.slice(1).map((video) => (
-                    <div key={video.src} className="flex flex-col gap-2">
-                      <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-neutral-950">
-                        <video
-                          src={video.src}
-                          poster={video.poster}
-                          controls
-                          playsInline
-                          preload="metadata"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      {video.label && (
-                        <span className="text-xs font-mono text-muted-foreground px-1">
-                          {video.label}
-                        </span>
-                      )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {project.videos.map((video) => (
+                  <div key={video.src} className="flex flex-col gap-2">
+                    <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-neutral-950">
+                      <video
+                        src={video.src}
+                        poster={video.poster}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                  ))}
-                </div>
-              )}
+                    {video.label && (
+                      <span className="text-xs font-mono text-muted-foreground px-1">
+                        {video.label}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

@@ -861,7 +861,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
     initiationDate: "2026-11-26",
     dateDisplay: "Nov 2026",
     timeAgo: "Today",
-    thumbnailSrc: "/projects/rabbithole/01-feed-hero.webp",
+    thumbnailSrc: "/projects/rabbithole/03-figjam-canvas.webp",
     iconSrc: "/projects/rabbithole/icon.svg",
     tldr: "A zero-backend social feed where posts are working mini-applications instead of static screenshots. Combines a 24-block A2UI component engine, a JTBD Idea Roulette composer (29 jobs, 24 contexts, 24 frictions), four visual skins, and a FigJam canvas studio with dual-model Gemini voice and worker-cursor co-editing.",
     demoUrl: "https://rbth.vercel.app",
@@ -873,9 +873,14 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
     isPublic: true,
     appStoreLayout: true,
     aspectRatio: "16/9",
-    videoSrc: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-launch-brag.mp4",
-    videoPoster: "/projects/rabbithole/00-brag-poster.jpg",
+    videoSrc: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-brand-loop.mp4",
+    videoPoster: "/projects/rabbithole/00-brand-loop-poster.jpg",
     videos: [
+      {
+        src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-brand-loop.mp4",
+        poster: "/projects/rabbithole/00-brand-loop-poster.jpg",
+        label: "Brand Loop",
+      },
       {
         src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-launch-brag.mp4",
         poster: "/projects/rabbithole/00-brag-poster.jpg",
@@ -892,14 +897,17 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         label: "Tokyo Trip",
       },
       {
-        src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-brand-loop.mp4",
-        poster: "/projects/rabbithole/00-brand-loop-poster.jpg",
-        label: "Brand Loop",
+        src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-feed-brag.mp4",
+        poster: "/projects/rabbithole/00-feed-brag-poster.jpg",
+        label: "Feed Skins",
+      },
+      {
+        src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-canvas-16x9.mp4",
+        poster: "/projects/rabbithole/00-canvas-16x9-poster.jpg",
+        label: "Canvas Studio",
       },
     ],
     screenshots: [
-      "/projects/rabbithole/01-feed-hero.webp",
-      "/projects/rabbithole/02-jtbd-roulette.webp",
       "/projects/rabbithole/03-figjam-canvas.webp",
     ],
     visualizer: {
