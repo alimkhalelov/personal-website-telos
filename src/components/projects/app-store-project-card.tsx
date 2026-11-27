@@ -265,6 +265,25 @@ function AppStoreScreenshotCard({
   );
 }
 
+/**
+ * Build a C2-continuous (quintic smootherstep) horizontal alpha mask gradient
+ * so cards fade from 0% to 100% visibility with zero Mach-band cut lines at either edge.
+ */
+function buildSmoothLeftFadeMask(fadeWidth: number): string {
+  const steps = 12;
+  const stops: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const smoother = t * t * t * (t * (t * 6 - 15) + 10);
+    const alpha = Math.pow(smoother, 1.35);
+    const px = Math.round(t * fadeWidth * 10) / 10;
+    const roundedAlpha = i === 0 ? 0 : i === steps ? 1 : Number(alpha.toFixed(4));
+    stops.push(`rgba(0, 0, 0, ${roundedAlpha}) ${px}px`);
+  }
+  stops.push("rgba(0, 0, 0, 1) 100%");
+  return `linear-gradient(to right, ${stops.join(", ")})`;
+}
+
 export function AppStoreProjectCard({
   title,
   subtitle,
@@ -283,18 +302,28 @@ export function AppStoreProjectCard({
   const { isAdmin } = useAuth();
   const headerRef = React.useRef<HTMLDivElement>(null);
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = React.useState(false);
   const [fadeWidth, setFadeWidth] = React.useState(80);
 
-  // Wide disappearance window (80px on desktop, 24px on mobile)
+  // Responsive disappearance window clamped to available left gutter so overflow-x: clip never clips mid-fade
   React.useEffect(() => {
     const updateFade = () => {
-      setFadeWidth(window.innerWidth < 640 ? 24 : 80);
+      const target = window.innerWidth < 640 ? 24 : 128;
+      const headerLeft = headerRef.current?.getBoundingClientRect().left;
+      if (typeof headerLeft === "number" && headerLeft > 0) {
+        setFadeWidth(Math.max(24, Math.min(target, Math.floor(headerLeft))));
+      } else {
+        setFadeWidth(window.innerWidth < 640 ? 24 : 80);
+      }
     };
     updateFade();
     window.addEventListener("resize", updateFade);
     return () => window.removeEventListener("resize", updateFade);
   }, []);
+
+  const leftMaskImage = React.useMemo(
+    () => buildSmoothLeftFadeMask(fadeWidth),
+    [fadeWidth]
+  );
 
   // Ensure scrollLeft starts at 0 upon load/refresh
   React.useEffect(() => {
@@ -302,10 +331,6 @@ export function AppStoreProjectCard({
       scrollContainerRef.current.scrollLeft = 0;
     }
   }, []);
-
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    setCanScrollLeft(e.currentTarget.scrollLeft > 4);
-  };
 
   // If not public and user is not admin, do not render
   if (!isPublic && !isAdmin) {
@@ -376,24 +401,18 @@ export function AppStoreProjectCard({
       {/* 2. Horizontal Screenshots in 9:16 or 16:9:
           - Starts precisely at the left vertical line of the App icon (-fadeWidth margin + fadeWidth padding)
           - Extends across and out to the right edge of the screen (marginRight breakout)
-          - Wide 80px disappearance window strictly ON THE LEFT of the App icon line (towards Projects)
+          - Wide smooth disappearance window strictly ON THE LEFT of the App icon line (towards Projects)
           - Zero paint/mask in the viewing area to the right of the line; zero paint/mask on the right side
       */}
-      <div 
+      <div
         ref={scrollContainerRef}
-        onScroll={handleScroll}
         className="w-auto overflow-x-auto pt-2 pb-12 sm:pb-14 -mb-8 scrollbar-none snap-x snap-mandatory"
         style={{
           marginLeft: `-${fadeWidth}px`,
           marginRight: "calc(-1 * max(0px, (100vw - 100%) / 2))",
           scrollPaddingLeft: `${fadeWidth}px`,
-          WebkitMaskImage: canScrollLeft
-            ? `linear-gradient(to right, transparent 0px, black ${fadeWidth}px, black 100%)`
-            : "none",
-          maskImage: canScrollLeft
-            ? `linear-gradient(to right, transparent 0px, black ${fadeWidth}px, black 100%)`
-            : "none",
-          transition: "mask-image 0.2s ease, -webkit-mask-image 0.2s ease",
+          WebkitMaskImage: leftMaskImage,
+          maskImage: leftMaskImage,
         }}
       >
         <div 
