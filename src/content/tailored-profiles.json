@@ -1,0 +1,80 @@
+{
+  "vendo": {
+    "slug": "vendo",
+    "trackingTitle": "Vendo Targeted Portfolio (hiring@vendo.run)",
+    "subtitle": "AI-Native Product Manager",
+    "filename": "2026_Alim_Khalelov_Generative_UI_PM_Resume.pdf",
+    "portfolioUrl": "https://alim.dest.page/vendo",
+    "summary": "AI-Native Product Manager with 5+ years leading 0-to-1 software, monetization, and user-facing workflows. Built Rabbithole to test how non-technical users overcome blank-canvas paralysis and turn ideas into reusable mini-apps inside a workspace. Focused on rapid code prototyping, PRDs, and conversion telemetry.",
+    "projectOrder": [
+      "rabbithole",
+      "ocus",
+      "goal-classifier",
+      "nebuly",
+      "tempo",
+      "residual-intellect"
+    ],
+    "skills": [
+      ["Product Strategy", "0-to-1 discovery, PRDs, Roadmapping, A/B testing, Linear, Agile/Scrum"],
+      ["Generative UI, Workflows", "Modular UI experiences, User-built micro-apps, Agentic UX, Discovery"],
+      ["Analytics, Monetization", "Amplitude, Heap, FullStory, Pixels, Attribution, Retention loops"],
+      ["Prototyping, Engineering", "React, Next.js, TypeScript, Figma lo-fi mockups, Python, Playwright"]
+    ],
+    "exp1Bullets": [
+      "Built Rabbithole (rbth.vercel.app), a zero-backend mini-app playground exploring guided starting points and shared canvas editing for non-technical users.",
+      "Designed an AI strategy product turning conversion telemetry and publisher budget constraints into structured go-to-market experiments.",
+      "Shipped interactive web products in React and Next.js, including pan-EU compliance workflow DAGs (Ocus) and encrypted goal planners (Plain).",
+      "Co-founded a creator growth practice, aligning campaign workflows, attribution tracking, and pre-launch demand validation with clients."
+    ],
+    "exp2Bullets": [
+      "Led 0-to-1 strategy and execution of a gamified ad and onboarding network, shipping new monetization features on a weekly release cadence.",
+      "Built pixels and attribution workflows to measure advertiser ROI, scaling the active community from 0 to 10K users in 30 days.",
+      "Prototyped and tested 7+ product concepts through structured PRDs, Figma flows, Amplitude funnels, and Linear engineering QA sprints.",
+      "Signed integrations with 50+ content platforms while scoping API contracts and product tradeoffs directly with engineers."
+    ],
+    "achievements": [
+      "Shipped live interactive builds (alim.dest.page/vendo): Rabbithole generative UI playground, Ocus workflow DAGs, Plain planner, and Nebuly brief.",
+      "Winner, GameDev AI Hackathon 2025 for an AI quest and story generator built around rapid creator iteration.",
+      "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an automated GTM pipeline and publisher ad format."
+    ]
+  },
+  "rosebud": {
+    "slug": "rosebud",
+    "trackingTitle": "Rosebud AI Targeted Portfolio (support@rosebud.ai)",
+    "subtitle": "AI-Native Product Manager",
+    "filename": "2026_Alim_Khalelov_Interactive_AI_PM_Resume.pdf",
+    "portfolioUrl": "https://alim.dest.page/rosebud",
+    "summary": "AI-Native Product Manager with 5+ years leading 0-to-1 interactive AI products, creator tools, and monetization loops. Built Rabbithole, a browser playground focused on turning user ideas into shareable playable apps in seconds. Experienced pairing rapid prototyping with cohort telemetry and retention.",
+    "projectOrder": [
+      "rabbithole",
+      "tempo",
+      "goal-classifier",
+      "nebuly",
+      "ocus",
+      "residual-intellect"
+    ],
+    "skills": [
+      ["Product Strategy", "0-to-1 discovery, PRDs, Roadmapping, A/B testing, Linear, User feedback loops"],
+      ["Interactive AI, Games", "Prompt-to-playable flows, Shareable social formats, AI narrative loops, Creator UX"],
+      ["Growth, Monetization", "Amplitude, Heap, FullStory, Attribution, Ad Tech, Gamified retention"],
+      ["Prototyping, Engineering", "React, Next.js, Canvas animations, Figma lo-fi mockups, Python, Playwright"]
+    ],
+    "exp1Bullets": [
+      "Built Rabbithole (rbth.vercel.app), an interactive browser feed focused on turning user ideas into shareable playable mini-apps in seconds.",
+      "Shipped Tempo, a 60 FPS browser runner and pacing app designed around tactile physics, visual polish, and effortless creator sharing.",
+      "Designed an AI platform generating ad strategies and conversion tests, alongside encrypted planners (Plain) and workflow apps (Ocus).",
+      "Co-founded a creator growth agency, leading campaign funnels, advertiser targeting, and pre-launch demand validation with early users."
+    ],
+    "exp2Bullets": [
+      "Led 0-to-1 product strategy for a gamified ad and onboarding network, keeping weekly shipping cadence across creator and player flows.",
+      "Instrumented pixels and conversion tracking to prove advertiser ROI, growing the active community from 0 to 10K users in 30 days.",
+      "Defined and tested 7+ new concepts using PRDs, Figma prototypes, Amplitude cohort funnels, and structured QA sprints in Linear.",
+      "Closed integrations with 50+ content platforms while scoping gameplay reward mechanics and technical tradeoffs directly with engineers."
+    ],
+    "achievements": [
+      "Winner, GameDev AI Hackathon 2025 for building an AI quest and narrative generator using branching story arcs for player retention.",
+      "Shipped live portfolio products (alim.dest.page/rosebud): Rabbithole playable mini-app feed, Tempo interactive runner, Plain, and Ocus.",
+      "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an innovative publisher ad format and automated GTM flow."
+    ]
+  }
+}
