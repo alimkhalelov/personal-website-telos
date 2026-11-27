@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight, Play, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
 import { useAuth } from "@/components/auth-context";
 
 export interface AppStoreVideoItem {
@@ -46,14 +46,22 @@ function AppStoreVideoCard({
 }: AppStoreVideoCardProps) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const [isPlaying, setIsPlaying] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
   const [isFrameReady, setIsFrameReady] = React.useState(false);
   const [activeSrc, setActiveSrc] = React.useState<string | undefined>(undefined);
+  const [shouldPlay, setShouldPlay] = React.useState(false);
 
-  // Dual-axis visibility: only attach src & play when visible BOTH vertically (viewport)
-  // and horizontally (inside scrollRootRef) and settled for 180ms so fast scrolling
-  // never triggers concurrent 1080p network downloads or video decoder stalls.
+  const attemptPlay = React.useCallback((video: HTMLVideoElement | null) => {
+    if (!video || !video.src) return;
+    video.play().catch(() => {
+      video.muted = true;
+      setIsMuted(true);
+      video.play().catch(() => {});
+    });
+  }, []);
+
+  // Dual-axis visibility: activate stream only when visible BOTH vertically (viewport)
+  // and horizontally (inside scrollRootRef) and settled for 120ms.
   React.useEffect(() => {
     const container = containerRef.current;
     const scrollRoot = scrollRootRef.current;
@@ -63,42 +71,33 @@ function AppStoreVideoCard({
     let horizontalVisible = !scrollRoot;
     let settleTimer: number | null = null;
 
-    const syncPlayback = () => {
+    const syncVisibility = () => {
       if (settleTimer !== null) {
         window.clearTimeout(settleTimer);
         settleTimer = null;
       }
 
-      const shouldPlay = verticalVisible && horizontalVisible;
-      const video = videoRef.current;
-
-      if (shouldPlay) {
+      const visible = verticalVisible && horizontalVisible;
+      if (visible) {
         settleTimer = window.setTimeout(() => {
           setActiveSrc((prev) => prev || src);
-          requestAnimationFrame(() => {
-            const v = videoRef.current;
-            if (!v) return;
-            v.play()
-              .then(() => setIsPlaying(true))
-              .catch(() => {
-                v.muted = true;
-                setIsMuted(true);
-                v.play().then(() => setIsPlaying(true)).catch(() => {});
-              });
-          });
-        }, 180);
-      } else if (video && !video.paused) {
-        video.pause();
-        setIsPlaying(false);
+          setShouldPlay(true);
+        }, 120);
+      } else {
+        setShouldPlay(false);
+        const v = videoRef.current;
+        if (v && !v.paused) {
+          v.pause();
+        }
       }
     };
 
     const verticalObserver = new IntersectionObserver(
       ([entry]) => {
         verticalVisible = entry.isIntersecting;
-        syncPlayback();
+        syncVisibility();
       },
-      { threshold: 0.35 }
+      { threshold: 0.25 }
     );
     verticalObserver.observe(container);
 
@@ -107,9 +106,9 @@ function AppStoreVideoCard({
       horizontalObserver = new IntersectionObserver(
         ([entry]) => {
           horizontalVisible = entry.isIntersecting;
-          syncPlayback();
+          syncVisibility();
         },
-        { root: scrollRoot, threshold: 0.45 }
+        { root: scrollRoot, threshold: 0.25 }
       );
       horizontalObserver.observe(container);
     }
@@ -121,17 +120,39 @@ function AppStoreVideoCard({
     };
   }, [src, scrollRootRef]);
 
-  const togglePlay = () => {
-    if (!activeSrc) {
-      setActiveSrc(src);
+  // Synchronize DOM src commit with playback without race conditions
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !activeSrc) return;
+
+    if (shouldPlay) {
+      if (video.readyState >= 2) {
+        attemptPlay(video);
+      }
+    } else if (!video.paused) {
+      video.pause();
     }
+  }, [activeSrc, shouldPlay, attemptPlay]);
+
+  const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
+
+    if (!activeSrc) {
+      setActiveSrc(src);
+      setShouldPlay(true);
+      video.src = src;
+      video.load();
+      attemptPlay(video);
+      return;
+    }
+
     if (video.paused) {
-      video.play().then(() => setIsPlaying(true)).catch(() => {});
+      setShouldPlay(true);
+      attemptPlay(video);
     } else {
+      setShouldPlay(false);
       video.pause();
-      setIsPlaying(false);
     }
   };
 
@@ -163,9 +184,15 @@ function AppStoreVideoCard({
         playsInline
         loop
         muted={isMuted}
-        preload="none"
-        onLoadedData={() => setIsFrameReady(true)}
-        onCanPlay={() => setIsFrameReady(true)}
+        preload={activeSrc ? "auto" : "none"}
+        onLoadedData={() => {
+          setIsFrameReady(true);
+          if (shouldPlay) attemptPlay(videoRef.current);
+        }}
+        onCanPlay={() => {
+          setIsFrameReady(true);
+          if (shouldPlay) attemptPlay(videoRef.current);
+        }}
         className="w-full h-full object-cover"
         aria-label={`${title} launch video preview`}
       />
@@ -178,15 +205,6 @@ function AppStoreVideoCard({
             isFrameReady ? "opacity-0" : "opacity-35"
           }`}
         />
-      )}
-
-      {/* Center Play Icon when paused */}
-      {!isPlaying && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[1px] transition-all">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-lg text-white">
-            <Play className="w-6 h-6 fill-white translate-x-0.5" />
-          </div>
-        </div>
       )}
 
       {/* Bottom Controls Overlay: Preview Badge & Sound Toggle */}
