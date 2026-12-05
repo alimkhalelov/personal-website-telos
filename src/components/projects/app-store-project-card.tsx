@@ -34,6 +34,7 @@ interface AppStoreVideoCardProps {
   is169: boolean;
   title: string;
   scrollRootRef: React.RefObject<HTMLDivElement | null>;
+  priority?: boolean;
 }
 
 function AppStoreVideoCard({
@@ -43,13 +44,14 @@ function AppStoreVideoCard({
   is169,
   title,
   scrollRootRef,
+  priority = false,
 }: AppStoreVideoCardProps) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [isMuted, setIsMuted] = React.useState(true);
   const [isFrameReady, setIsFrameReady] = React.useState(false);
-  const [activeSrc, setActiveSrc] = React.useState<string | undefined>(undefined);
-  const [shouldPlay, setShouldPlay] = React.useState(false);
+  const [activeSrc, setActiveSrc] = React.useState<string | undefined>(priority ? src : undefined);
+  const [shouldPlay, setShouldPlay] = React.useState(priority);
 
   const attemptPlay = React.useCallback((video: HTMLVideoElement | null) => {
     if (!video || !video.src) return;
@@ -67,8 +69,8 @@ function AppStoreVideoCard({
     const scrollRoot = scrollRootRef.current;
     if (!container) return;
 
-    let verticalVisible = false;
-    let horizontalVisible = !scrollRoot;
+    let verticalVisible = priority;
+    let horizontalVisible = !scrollRoot || priority;
     let settleTimer: number | null = null;
 
     const syncVisibility = () => {
@@ -118,7 +120,7 @@ function AppStoreVideoCard({
       verticalObserver.disconnect();
       horizontalObserver?.disconnect();
     };
-  }, [src, scrollRootRef]);
+  }, [src, scrollRootRef, priority]);
 
   // Synchronize DOM src commit with playback without race conditions
   React.useEffect(() => {
@@ -184,7 +186,7 @@ function AppStoreVideoCard({
         playsInline
         loop
         muted={isMuted}
-        preload={activeSrc ? "auto" : "none"}
+        preload={priority ? "auto" : activeSrc ? "metadata" : "none"}
         onLoadedData={() => {
           setIsFrameReady(true);
           if (shouldPlay) attemptPlay(videoRef.current);
@@ -233,27 +235,54 @@ function AppStoreScreenshotCard({
   src,
   alt,
   is169,
+  priority = false,
 }: {
   src: string;
   alt: string;
   is169: boolean;
+  priority?: boolean;
 }) {
+  const placeholderRef = React.useRef<HTMLDivElement>(null);
+
+  const hidePlaceholder = React.useCallback(() => {
+    if (placeholderRef.current) {
+      placeholderRef.current.style.display = "none";
+    }
+  }, []);
+
+  const handleImgRef = React.useCallback(
+    (img: HTMLImageElement | null) => {
+      if (img && img.complete && img.naturalWidth > 0) {
+        hidePlaceholder();
+      }
+    },
+    [hidePlaceholder]
+  );
+
   return (
     <div
-      className={`relative flex-none overflow-hidden bg-neutral-950 skeleton-shimmer snap-start transition-all ${
+      className={`relative flex-none overflow-hidden bg-neutral-950 snap-start transition-all ${
         is169
           ? "w-[300px] sm:w-[420px] md:w-[480px] aspect-video rounded-[20px]"
           : "w-[205px] sm:w-[245px] md:w-[280px] aspect-[9/16] rounded-[24px]"
       }`}
     >
+      <div
+        ref={placeholderRef}
+        aria-hidden="true"
+        className="absolute inset-0 skeleton-shimmer pointer-events-none"
+      />
       <Image
+        ref={handleImgRef}
         src={src}
         alt={alt}
         fill
         unoptimized={true}
-        loading="eager"
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "low"}
         decoding="async"
-        onLoad={(e) => e.currentTarget.parentElement?.classList.remove("skeleton-shimmer")}
+        onLoad={hidePlaceholder}
+        onError={hidePlaceholder}
         sizes={
           is169
             ? "(max-width: 640px) 300px, (max-width: 1024px) 420px, 480px"
@@ -369,10 +398,16 @@ export function AppStoreProjectCard({
         {/* App Icon (Apple Squircle rounded-[22%]) - Borderless clean luxury */}
         <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-[22%] overflow-hidden skeleton-shimmer">
           <Image
+            ref={(img) => {
+              if (img && img.complete && img.naturalWidth > 0) {
+                img.parentElement?.classList.remove("skeleton-shimmer");
+              }
+            }}
             src={iconSrc}
             alt={`${title} App Icon`}
             fill
             onLoad={(e) => e.currentTarget.parentElement?.classList.remove("skeleton-shimmer")}
+            onError={(e) => e.currentTarget.parentElement?.classList.remove("skeleton-shimmer")}
             className="object-cover"
             priority={priority}
           />
@@ -429,11 +464,12 @@ export function AppStoreProjectCard({
               src={normalizedScreenshots[0].src}
               alt={`${title} live interactive preview`}
               is169={aspectRatio === "16/9"}
+              priority={priority}
             />
           )}
 
           {/* Launch Video Previews */}
-          {normalizedVideos.map((video) => (
+          {normalizedVideos.map((video, vIdx) => (
             <AppStoreVideoCard
               key={video.src}
               src={video.src}
@@ -442,6 +478,7 @@ export function AppStoreProjectCard({
               is169={aspectRatio === "16/9"}
               title={title}
               scrollRootRef={scrollContainerRef}
+              priority={priority && vIdx === 0}
             />
           ))}
 
@@ -455,6 +492,7 @@ export function AppStoreProjectCard({
               src={s.src}
               alt={`${title} screenshot ${idx + 1}`}
               is169={aspectRatio === "16/9"}
+              priority={priority && idx === 0 && normalizedVideos.length === 0}
             />
           ))}
         </div>

@@ -502,12 +502,30 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         </section>
       )}
 
-      {/* Interactive Rabbithole Agent Platform Live Runner */}
+      {/* Interactive Agent Platform Live Runner */}
       {project.slug === "rbth-agent-platform" && (
-        <section id="demo" className="flex flex-col gap-5 pt-6 border-t border-border">
-          <div className="flex flex-col gap-1">
+        <section id="demo" className="flex flex-col gap-6 pt-6 border-t border-border">
+          {project.videoSrc && (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Google Sans', sans-serif" }}>
+                  Agent Platform Launch Film
+                </h2>
+                <p className="text-base text-muted-foreground font-light">
+                  What if you can ship with AI agents like you scroll social media posts?
+                </p>
+              </div>
+              <MediaVideoPlayer
+                src={project.videoSrc}
+                poster={project.videoPoster}
+                className="border border-border shadow-xl"
+              />
+            </div>
+          )}
+
+          <div className="flex flex-col gap-1 pt-2 border-t border-border/50">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Google Sans', sans-serif" }}>
-              Live Rabbithole Agent Platform Feed and Board
+              Live Agent Platform Feed and Board
             </h2>
             <p className="text-base text-muted-foreground font-light">
               Triage urgency-ranked agent sessions, vote or toggle inside 13 A2UI blocks, switch between Feed and Kanban Board, and configure local providers.
@@ -515,7 +533,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </div>
           <LiveIframeRunner
             src="https://alimkhalelov.github.io/rbth-agent-platform/"
-            title="Rabbithole Agent Platform — One calm feed for parallel agents"
+            title="Agent Platform — What if you can ship with AI agents like you scroll social media posts?"
             allow="clipboard-write"
           />
           <div className="flex items-center justify-between text-xs text-muted-foreground px-1">

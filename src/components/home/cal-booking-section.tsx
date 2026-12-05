@@ -172,14 +172,7 @@ export function CalBookingSection() {
                 <Skeleton className="h-8 w-16 rounded-lg" />
               </div>
             </div>
-            <div className="grid grid-cols-7 gap-2.5">
-              {Array.from({ length: 7 }).map((_, i) => (
-                <Skeleton key={`hdr-${i}`} className="h-4 rounded" />
-              ))}
-              {Array.from({ length: 28 }).map((_, i) => (
-                <Skeleton key={`cell-${i}`} className="h-10 rounded-xl" />
-              ))}
-            </div>
+            <div className="h-64 w-full rounded-2xl bg-white/5 border border-white/10" />
           </div>
         )}
         <div

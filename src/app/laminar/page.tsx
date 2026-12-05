@@ -1,4 +1,5 @@
 import { headers, cookies } from "next/headers";
+import { after } from "next/server";
 import { getSortedArticles } from "@/lib/mdx";
 import { Mail, Phone } from "lucide-react";
 import { FeaturedProjectsStrip } from "@/components/projects/featured-projects-strip";
@@ -72,19 +73,21 @@ export default async function LaminarPortfolioPage() {
       const referer = headersList.get("referer") || "Direct Email / Outreach";
       const userAgent = headersList.get("user-agent") || "";
 
-      await recordClick({
-        slug: "laminar",
-        targetUrl: "https://alim.dest.page/laminar",
-        title: "Laminar Targeted Portfolio (Robert Kim / Din Mailibay)",
-        ip,
-        country,
-        city,
-        region,
-        referer,
-        userAgent,
-      }).catch((err) => {
-        console.error("[laminar] recordClick failed:", err);
-      });
+      after(() =>
+        recordClick({
+          slug: "laminar",
+          targetUrl: "https://alim.dest.page/laminar",
+          title: "Laminar Targeted Portfolio (Robert Kim / Din Mailibay)",
+          ip,
+          country,
+          city,
+          region,
+          referer,
+          userAgent,
+        }).catch((err) => {
+          console.error("[laminar] recordClick failed:", err);
+        })
+      );
     }
   } catch (e) {}
 
@@ -100,7 +103,7 @@ export default async function LaminarPortfolioPage() {
       <main className="max-w-4xl mx-auto px-6 py-16 sm:py-28 flex flex-col gap-16 sm:gap-20 w-full relative z-10">
         
         {/* Hero Section */}
-        <section id="hero" className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+        <section id="hero" className="flex flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             <h1 
               id="hero-title"

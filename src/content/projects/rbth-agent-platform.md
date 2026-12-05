@@ -1,16 +1,16 @@
 ---
-title: "Rabbithole Agent Platform: One calm feed for parallel agents"
+title: "Agent Platform: What if you can ship with AI agents like you scroll social media posts?"
 category: "Multi-Agent Workspace and A2UI Feed"
 section: "projects"
-tags: ["Rabbithole Agent Platform", "Parallel Agents", "A2UI", "Kanban Board", "Local Bridge API", "Provider Quotas", "Zero-Backend Demo"]
-summary: "One calm feed and Kanban board for triaging parallel AI coding sessions, structured A2UI decision blocks, branching replies, and live compute quotas."
+tags: ["Agent Platform", "Parallel Agents", "A2UI", "Kanban Board", "Local Bridge API", "Provider Quotas", "Zero-Backend Demo"]
+summary: "What if you can ship with AI agents like you scroll social media posts? An urgency-ranked feed and Kanban board for parallel AI coding sessions, structured A2UI decision blocks, branching replies, and live compute quotas."
 visibility: "public"
 date: "2026-12-05"
 ---
 
-# Rabbithole Agent Platform: One calm feed for parallel agents
+# Agent Platform: What if you can ship with AI agents like you scroll social media posts?
 
-**Rabbithole Agent Platform** turns four or five parallel coding agent sessions into one calm social feed paired with a Kanban board (`https://alimkhalelov.github.io/rbth-agent-platform/`). Instead of digging through 300 lines of mixed terminal logs or switching windows to check rate limits, builders triage active runs, click structured A2UI decision controls inside cards, and inspect compute quotas in one place.
+**Agent Platform** turns four or five parallel coding agent sessions into one calm social feed paired with a Kanban board (`https://alimkhalelov.github.io/rbth-agent-platform/`). Instead of digging through 300 lines of mixed terminal logs or switching windows to check rate limits, builders triage active runs, click structured A2UI decision controls inside cards, and inspect compute quotas in one place.
 
 - **Live Demo:** https://alimkhalelov.github.io/rbth-agent-platform/
 - **GitHub Repository:** https://github.com/alimkhalelov/rbth-agent-platform

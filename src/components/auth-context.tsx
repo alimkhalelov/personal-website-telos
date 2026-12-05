@@ -80,12 +80,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Dynamically load Google Identity Services SDK
+  // Lazily load Google Identity Services SDK only when sign-in modal opens or user has session
   React.useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!isAuthModalOpen && !user) return;
 
     if (window.google?.accounts?.id) {
       setIsGoogleScriptLoaded(true);
+      return;
+    }
+
+    const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]') as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener("load", () => setIsGoogleScriptLoaded(true), { once: true });
       return;
     }
 
@@ -100,14 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.warn("Failed to load Google Identity Services SDK");
     };
     document.head.appendChild(script);
-
-    return () => {
-      // Clean up script if component unmounts
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-    };
-  }, []);
+  }, [isAuthModalOpen, user]);
 
   // Authenticate with genuine cryptographically signed Google JWT token
   const loginWithGoogleCredential = React.useCallback((credential: string): boolean => {

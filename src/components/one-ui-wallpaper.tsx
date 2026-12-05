@@ -207,32 +207,30 @@ export function getCircadianDataForHour(hour: number): {
 
 export function OneUiWallpaper() {
   const { enabled } = useDynamicDaytime();
-  const [mounted, setMounted] = useState<boolean>(false);
   const [currentHour, setCurrentHour] = useState<number>(12);
   const [bloomActive, setBloomActive] = useState(false);
 
-  // Synchronize directly with the visitor's local system time immediately on mount
+  // Sync circadian CSS variables every 15s (initial paint already set synchronously in <head>)
   useEffect(() => {
-    const getLocalHour = () => {
+    const syncTime = () => {
       const now = new Date();
-      return now.getHours() + now.getMinutes() / 60;
+      const hour = now.getHours() + now.getMinutes() / 60;
+      setCurrentHour(hour);
+      const data = getCircadianDataForHour(hour);
+      const root = document.documentElement.style;
+      root.setProperty(
+        "--oneui-grad",
+        `linear-gradient(175deg, ${data.stops[0]} 0%, ${data.stops[1]} 26%, ${data.stops[2]} 52%, ${data.stops[3]} 76%, ${data.stops[4]} 100%)`
+      );
+      root.setProperty(
+        "--oneui-radial",
+        `radial-gradient(circle at ${data.radial.x}% ${data.radial.y}%, ${data.radial.color} 0%, rgba(0,0,0,0) ${data.radial.size})`
+      );
     };
 
-    setCurrentHour(getLocalHour());
-
-    // Allow initial paint with the base canvas, then smoothly transition into local circadian sky
-    const rafId = requestAnimationFrame(() => {
-      setMounted(true);
-    });
-
-    const interval = setInterval(() => {
-      setCurrentHour(getLocalHour());
-    }, 15000);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      clearInterval(interval);
-    };
+    syncTime();
+    const interval = setInterval(syncTime, 15000);
+    return () => clearInterval(interval);
   }, [enabled]);
 
   const circadianData = useMemo(() => {
@@ -241,7 +239,7 @@ export function OneUiWallpaper() {
 
   const triggerBloom = useCallback(() => {
     setBloomActive(true);
-    const timer = setTimeout(() => setBloomActive(false), 900);
+    const timer = setTimeout(() => setBloomActive(false), 700);
     return () => clearTimeout(timer);
   }, []);
 
@@ -249,10 +247,7 @@ export function OneUiWallpaper() {
     return null;
   }
 
-  const { phase, stops, radial } = circadianData;
-  const gradientCss = `linear-gradient(175deg, ${stops[0]} 0%, ${stops[1]} 26%, ${stops[2]} 52%, ${stops[3]} 76%, ${stops[4]} 100%)`;
-  const radialCss = `radial-gradient(circle at ${radial.x}% ${radial.y}%, ${radial.color} 0%, rgba(0,0,0,0) ${radial.size})`;
-
+  const { phase, stops } = circadianData;
   const displayHours = Math.floor(currentHour);
   const displayMinutes = Math.floor((currentHour - displayHours) * 60);
   const timeFormatted = `${String(displayHours).padStart(2, "0")}:${String(
@@ -264,30 +259,21 @@ export function OneUiWallpaper() {
       className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none"
       title={`Local Time: ${timeFormatted} (${phase}) • One UI Dynamic Circadian Wallpaper`}
     >
-      {/* 1. Fast 0ms Base Canvas: Deep atmospheric midnight obsidian rendered immediately */}
+      {/* Instant 0ms Circadian Layer driven by synchronous <head> CSS variables */}
       <div
-        className="base-canvas w-full h-full absolute inset-0"
+        className="circadian-layer w-full h-full absolute inset-0"
         style={{
           background:
-            "linear-gradient(175deg, #050714 0%, #0C102A 26%, #15173B 52%, #221845 76%, #180D2D 100%)",
+            "var(--oneui-grad, linear-gradient(175deg, #050714 0%, #0C102A 26%, #15173B 52%, #221845 76%, #180D2D 100%))",
         }}
       />
 
-      {/* 2. Circadian Daytime Layer: smoothly fades in over 1.5s to match visitor's local timezone */}
+      {/* Ambient Sun/Moon Horizon Radial Glow */}
       <div
-        className="circadian-layer w-full h-full absolute inset-0 transition-opacity duration-1500 ease-out"
+        className="w-full h-full absolute inset-0 pointer-events-none"
         style={{
-          background: gradientCss,
-          opacity: mounted ? 1 : 0,
-        }}
-      />
-
-      {/* 3. Ambient Sun/Moon Horizon Radial Glow: smoothly adapts with visitor's local sun position */}
-      <div
-        className="w-full h-full absolute inset-0 transition-opacity duration-1500 ease-out pointer-events-none"
-        style={{
-          background: radialCss,
-          opacity: mounted ? 1 : 0,
+          background:
+            "var(--oneui-radial, radial-gradient(circle at 50% 15%, rgba(120, 110, 200, 0.16) 0%, rgba(0,0,0,0) 70%))",
         }}
       />
 

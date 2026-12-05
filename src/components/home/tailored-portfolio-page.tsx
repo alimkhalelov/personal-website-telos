@@ -1,4 +1,5 @@
 import { headers, cookies } from "next/headers";
+import { after } from "next/server";
 import { getSortedArticles } from "@/lib/mdx";
 import { Mail, Phone } from "lucide-react";
 import { FeaturedProjectsStrip } from "@/components/projects/featured-projects-strip";
@@ -74,19 +75,21 @@ export async function TailoredPortfolioPage({
       const referer = headersList.get("referer") || "Direct Email / Outreach";
       const userAgent = headersList.get("user-agent") || "";
 
-      await recordClick({
-        slug,
-        targetUrl: `https://alim.dest.page/${slug}`,
-        title: trackingTitle,
-        ip,
-        country,
-        city,
-        region,
-        referer,
-        userAgent,
-      }).catch((err) => {
-        console.error(`[${slug}] recordClick failed:`, err);
-      });
+      after(() =>
+        recordClick({
+          slug,
+          targetUrl: `https://alim.dest.page/${slug}`,
+          title: trackingTitle,
+          ip,
+          country,
+          city,
+          region,
+          referer,
+          userAgent,
+        }).catch((err) => {
+          console.error(`[${slug}] recordClick failed:`, err);
+        })
+      );
     }
   } catch {
     // Non-blocking analytics fallback when headers/cookies are unavailable
@@ -97,7 +100,7 @@ export async function TailoredPortfolioPage({
       <OneUiWallpaper />
       <LeftRailSectionIndicator />
       <main className="max-w-4xl mx-auto px-6 py-16 sm:py-28 flex flex-col gap-16 sm:gap-20 w-full relative z-10">
-        <section id="hero" className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+        <section id="hero" className="flex flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             <h1
               id="hero-title"

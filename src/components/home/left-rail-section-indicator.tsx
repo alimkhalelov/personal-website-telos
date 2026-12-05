@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface SectionConfig {
   id: string;
@@ -19,13 +18,9 @@ const SECTIONS: SectionConfig[] = [
 
 export function LeftRailSectionIndicator() {
   const [activeId, setActiveId] = React.useState<string>("hero");
-  const [hasEntered, setHasEntered] = React.useState(false);
   const [heroDocTop, setHeroDocTop] = React.useState<number>(175);
   const heroAsideRef = React.useRef<HTMLDivElement>(null);
 
-  // Sync baseline of "hey, I'm" to the bottom baseline of "Alim Khalelov"
-  // Uses document coordinates so "hey, I'm" is positioned absolutely and
-  // scrolls hardware-locked with the hero section on the compositor thread with 0 lag.
   const syncBaseline = React.useCallback(() => {
     const heroProbe = document.getElementById("hero-baseline-probe");
     const indDot = document.getElementById("indicator-baseline-dot");
@@ -35,52 +30,28 @@ export function LeftRailSectionIndicator() {
       const heroRect = heroProbe.getBoundingClientRect();
       const offsetParent = container.offsetParent as HTMLElement | null;
       const parentTop = offsetParent ? offsetParent.getBoundingClientRect().top : 0;
-
-      // Distance from document / parent top to hero baseline (bottom edge of "Alim Khalelov")
       const heroBaselineInParent = heroRect.bottom - parentTop;
 
       if (indDot) {
         const indRect = indDot.getBoundingClientRect();
         const containerRect = container.getBoundingClientRect();
-        // Distance from container top to the indicator text baseline
         const probeOffsetInContainer = indRect.bottom - containerRect.top;
         setHeroDocTop(heroBaselineInParent - probeOffsetInContainer);
       } else {
-        // Fallback estimate before probe is ready (lg:text-[2rem] with leading 1.05 has baseline ~27px)
         setHeroDocTop(heroBaselineInParent - 27);
       }
     }
   }, []);
 
-  // Measure on mount, window resize, and font load
   React.useEffect(() => {
     syncBaseline();
-    window.addEventListener("resize", syncBaseline);
+    window.addEventListener("resize", syncBaseline, { passive: true });
     if (typeof document !== "undefined" && document.fonts) {
       document.fonts.ready.then(syncBaseline);
     }
     return () => window.removeEventListener("resize", syncBaseline);
   }, [syncBaseline]);
 
-  // Delay the initial entrance of "hey, I'm" by 800ms
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setHasEntered(true);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Re-sync baseline once the indicator probe mounts
-  React.useEffect(() => {
-    if (hasEntered) {
-      const id = requestAnimationFrame(() => {
-        syncBaseline();
-      });
-      return () => cancelAnimationFrame(id);
-    }
-  }, [hasEntered, syncBaseline]);
-
-  // Track active section on scroll (throttled via rAF to avoid layout thrashing)
   React.useEffect(() => {
     let rafId = 0;
 
@@ -124,11 +95,11 @@ export function LeftRailSectionIndicator() {
   }, []);
 
   const currentSection = SECTIONS.find((s) => s.id === activeId) || SECTIONS[1];
+  const showStandalone = ["network", "posts"].includes(activeId);
 
   return (
     <>
-      {/* 1. HERO INDICATOR: Absolute position in document flow.
-          Scrolls synchronously with "Alim Khalelov" on the GPU compositor with ZERO lag. */}
+      {/* 1. HERO INDICATOR: Zero-delay compositor-locked CSS visibility */}
       <div
         ref={heroAsideRef}
         aria-label="Hero section indicator"
@@ -140,7 +111,6 @@ export function LeftRailSectionIndicator() {
         }}
       >
         <div className="pr-5 sm:pr-6 flex items-center justify-end relative">
-          {/* Static reference probe for 100% accurate baseline measurement without transform jitter */}
           <span
             id="indicator-baseline-probe"
             aria-hidden="true"
@@ -158,27 +128,18 @@ export function LeftRailSectionIndicator() {
             />
           </span>
 
-          <AnimatePresence>
-            {hasEntered && activeId === "hero" && (
-              <motion.span
-                initial={{ opacity: 0, filter: "blur(8px)" }}
-                animate={{ opacity: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0, filter: "blur(8px)" }}
-                transition={{
-                  duration: 0.85,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="text-2xl sm:text-3xl lg:text-[2rem] font-bold tracking-tight text-white/35 drop-shadow-[0_2px_12px_rgba(0,0,0,0.18)] whitespace-nowrap text-right"
-                style={{
-                  fontFamily:
-                    "var(--font-sf-pro-rounded), 'SF Pro Rounded', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-                  lineHeight: 1.05,
-                }}
-              >
-                hey, I&apos;m
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <span
+            className={`text-2xl sm:text-3xl lg:text-[2rem] font-bold tracking-tight text-white/35 drop-shadow-[0_2px_12px_rgba(0,0,0,0.18)] whitespace-nowrap text-right transition-opacity duration-200 ease-out ${
+              activeId === "hero" ? "opacity-100" : "opacity-0"
+            }`}
+            style={{
+              fontFamily:
+                "var(--font-sf-pro-rounded), 'SF Pro Rounded', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+              lineHeight: 1.05,
+            }}
+          >
+            hey, I&apos;m
+          </span>
         </div>
       </div>
 
@@ -193,28 +154,18 @@ export function LeftRailSectionIndicator() {
         }}
       >
         <div className="pr-5 sm:pr-6 flex items-center justify-end">
-          <AnimatePresence mode="wait">
-            {["network", "posts"].includes(activeId) && (
-              <motion.span
-                key={activeId}
-                initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -14, filter: "blur(8px)" }}
-                transition={{
-                  duration: 0.6,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="text-2xl sm:text-3xl lg:text-[2rem] font-bold tracking-tight text-white/35 drop-shadow-[0_2px_12px_rgba(0,0,0,0.18)] whitespace-nowrap text-right"
-                style={{
-                  fontFamily:
-                    "var(--font-sf-pro-rounded), 'SF Pro Rounded', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-                  lineHeight: 1.05,
-                }}
-              >
-                {currentSection.label}
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <span
+            className={`text-2xl sm:text-3xl lg:text-[2rem] font-bold tracking-tight text-white/35 drop-shadow-[0_2px_12px_rgba(0,0,0,0.18)] whitespace-nowrap text-right transition-all duration-200 ease-out ${
+              showStandalone ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+            }`}
+            style={{
+              fontFamily:
+                "var(--font-sf-pro-rounded), 'SF Pro Rounded', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+              lineHeight: 1.05,
+            }}
+          >
+            {currentSection.label}
+          </span>
         </div>
       </aside>
     </>

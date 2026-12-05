@@ -58,7 +58,7 @@ export default function Home() {
       <LeftRailSectionIndicator />
       <main className="max-w-4xl mx-auto px-6 py-16 sm:py-28 flex flex-col gap-16 sm:gap-20 w-full relative z-10">
         {/* Minimalist Hero Section */}
-        <section id="hero" className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+        <section id="hero" className="flex flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             {/* Apple SF Pro Rounded Hero Title (Matte Translucent White) */}
             <h1
