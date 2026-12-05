@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 
   const title = `${project.title} | Alim Khalelov`;
   const description = project.tldr;
-  const ogImageUrl = `/thumbnails/${project.slug}.jpg`;
+  const ogImageUrl = project.thumbnailSrc || `/thumbnails/${project.slug}.jpg`;
 
   return {
     title: project.title,
@@ -75,7 +75,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     title: project.title,
     headline: project.headline,
     url: `https://alim.dest.page/projects/${project.slug}`,
-    image: `/thumbnails/${project.slug}.jpg`,
+    image: project.thumbnailSrc || `/thumbnails/${project.slug}.jpg`,
     datePublished: project.initiationDate,
     keywords: project.badges,
   });
@@ -491,6 +491,46 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             <div className="flex items-center gap-4">
               <a
                 href="https://rbth.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent hover:underline flex items-center gap-1 font-medium"
+              >
+                Open in new tab →
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Interactive Rabbithole Agent Platform Live Runner */}
+      {project.slug === "rbth-agent-platform" && (
+        <section id="demo" className="flex flex-col gap-5 pt-6 border-t border-border">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Google Sans', sans-serif" }}>
+              Live Rabbithole Agent Platform Feed and Board
+            </h2>
+            <p className="text-base text-muted-foreground font-light">
+              Triage urgency-ranked agent sessions, vote or toggle inside 13 A2UI blocks, switch between Feed and Kanban Board, and configure local providers.
+            </p>
+          </div>
+          <LiveIframeRunner
+            src="https://alimkhalelov.github.io/rbth-agent-platform/"
+            title="Rabbithole Agent Platform — One calm feed for parallel agents"
+            allow="clipboard-write"
+          />
+          <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+            <span>Production deployment: alimkhalelov.github.io/rbth-agent-platform</span>
+            <div className="flex items-center gap-4">
+              <a
+                href="https://github.com/alimkhalelov/rbth-agent-platform"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent hover:underline flex items-center gap-1 font-medium"
+              >
+                GitHub Repository →
+              </a>
+              <a
+                href="https://alimkhalelov.github.io/rbth-agent-platform/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-accent hover:underline flex items-center gap-1 font-medium"

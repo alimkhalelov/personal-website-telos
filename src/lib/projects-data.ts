@@ -40,7 +40,7 @@ export interface ProjectDetail {
   tldr: string;
   headline: string;
   demoUrl: string;
-  demoType: "wiki" | "presentation" | "skill-visualizer" | "styleref" | "bloobs" | "teamwork" | "boost" | "tempo" | "ocus" | "residual-intellect" | "goal-classifier" | "nebuly" | "rabbithole";
+  demoType: "wiki" | "presentation" | "skill-visualizer" | "styleref" | "bloobs" | "teamwork" | "boost" | "tempo" | "ocus" | "residual-intellect" | "goal-classifier" | "nebuly" | "rabbithole" | "rbth-agent-platform";
   demoLabel: string;
   badges: string[];
   overview: string;
@@ -1028,6 +1028,159 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         tests: [
           { label: "Canvas porthole opens split-screen at >= 768px and fullscreen below 768px", passed: true, assertion: "assert(porthole.classList.contains('open'))" },
           { label: "Local fallback generates and mutates A2UI blocks when no API key is configured", passed: true, assertion: "assert(scoreCatalogWithDecision1(prompt).length > 0)" },
+        ],
+      },
+    ],
+  },
+  // 0f. Rabbithole Agent Platform (One Calm Feed and Kanban Board for Parallel Agents)
+  {
+    slug: "rbth-agent-platform",
+    command: "/rbth-agent-platform",
+    title: "Rabbithole Agent Platform",
+    subtitle: "One calm feed for parallel agents",
+    headline: "Triage parallel AI coding runs, interactive A2UI decision blocks, branching replies, and live provider quotas across one feed and Kanban board",
+    category: "app",
+    tag: "Multi-Agent Workspace and A2UI Feed",
+    accentColor: "#0A84FF",
+    accentGradient: "from-sky-500/20 via-orange-500/10 to-transparent",
+    initiationDate: "2026-12-05",
+    dateDisplay: "Dec 2026",
+    timeAgo: "Today",
+    thumbnailSrc: "/projects/rbth-agent-platform/01-banner.png",
+    iconSrc: "/projects/rbth-agent-platform/icon.svg",
+    tldr: "A multi-agent workspace that turns parallel coding sessions into an urgency-ranked social feed and Kanban board. Structured A2UI JSON blocks replace 300-line log walls with clickable decisions, a stationary right drawer handles branching replies without shifting the 600px feed column, and bottom-left meters keep five-hour and weekly provider quotas visible.",
+    demoUrl: "https://alimkhalelov.github.io/rbth-agent-platform/",
+    demoType: "rbth-agent-platform",
+    demoLabel: "Launch Live Agent Feed",
+    badges: ["Urgency-Ranked Feed", "13 A2UI Blocks", "Feed and Board Views", "Branching Reply Drawer", "Local Bridge HTTP API", "Provider Quota Meters", "Zero-Backend Demo"],
+    overview: "Running four or five coding agents in parallel breaks down inside scattered terminal tabs and chat sidebars. Rabbithole Agent Platform groups sessions by project (r/project), ranks active runs and blocked human decisions above finished threads, renders metrics and trade-offs as 13 interactive A2UI primitives, and connects to any local CLI or IDE bridge through five JSON endpoints.",
+    generativeTheme: "neon-cyan",
+    isPublic: true,
+    appStoreLayout: true,
+    aspectRatio: "16/9",
+    screenshots: [
+      "/projects/rbth-agent-platform/01-banner.png",
+      "/projects/rbth-agent-platform/02-feed.png",
+      "/projects/rbth-agent-platform/03-board.png",
+    ],
+    visualizer: {
+      heroTitle: "RABBITHOLE_AGENT_PLATFORM_ARCHITECTURE",
+      subNamespace: "rbth.agent.platform.v1",
+      nodes: [
+        {
+          id: "node-1",
+          step: "01",
+          title: "Local Bridge HTTP Contract",
+          accent: "text-sky-400",
+          description: [
+            "Reads local session folders from Claude Code, Codex, Cursor, Gemini CLI, or OpenCode",
+            "Exposes GET /api/feed, GET /api/providers, POST /api/post, POST /api/reply, and POST /api/pin-project",
+            "Supports full multi-paragraph technical prompts and replies without 280-character caps",
+          ],
+        },
+        {
+          id: "node-2",
+          step: "02",
+          title: "Urgency Ranking and Feed Column",
+          accent: "text-orange-400",
+          description: [
+            "Ranks running workers, blocked pipelines, and open decisions ahead of finished sessions",
+            "Pins a narrow, borderless 600px feed column flanked by a 240px left project and quota rail",
+            "Preserves scroll offset, pinned projects, and active inputs across background refreshes",
+          ],
+        },
+        {
+          id: "node-3",
+          step: "03",
+          title: "13 Interactive A2UI Primitives",
+          accent: "text-emerald-400",
+          description: [
+            "Renders KpiMetricRow, Chart, DecisionCard, ComparisonTable, PollBattle, and TaskList",
+            "Includes Stepper, FilterableDataTable, RiskCard, OptionsGrid, BudgetBreakdown, Timeline, and SettingsSectionList",
+            "Turns agent prose into one-click decisions, votes, and live checklist toggles inside cards",
+          ],
+        },
+        {
+          id: "node-4",
+          step: "04",
+          title: "Board View and Branching Replies",
+          accent: "text-indigo-400",
+          description: [
+            "Switches the center stage between vertical Feed and By Project or By Status Kanban columns",
+            "Opens full chronological chat transcripts on card click without mixing in comment trees",
+            "Launches a stationary right drawer for nested replies that dispatch follow-up worker prompts",
+          ],
+        },
+      ],
+    },
+    specSDD: {
+      inputs: [
+        "Local bridge payload from GET /api/feed ({ bridgeReady, providers, projects, posts })",
+        "New session prompt and target project/provider submitted via POST /api/post",
+        "Branching follow-up reply with rootConversationId, parentCommentId, and branchContext",
+        "Project pin toggles and client-side Feed vs Board view and priority filters",
+      ],
+      outputs: [
+        "Urgency-ranked 600px Feed and multi-column By Project or By Status Kanban Board",
+        "Interactive post cards built from 13 structured A2UI JSON block schemas",
+        "Full chronological session transcript modal separated from nested reply branches",
+        "Two-line peripheral compute quota meters per connected provider in the bottom-left rail",
+      ],
+      invariants: [
+        "Opening the right reply drawer never shifts the centered 600px feed column or resets scroll position",
+        "Prompts and agent responses remain provider-agnostic with zero 280-character truncation",
+        "Full session chat transcripts stay separated from branching Reddit-style comment threads",
+        "Client edits, collapsed branches, filter tags, and scroll offsets survive background poll refreshes",
+      ],
+      coreEngine: "Urgency-Ranked Multi-Agent Feed, 13-Block A2UI Renderer, and 5-Endpoint Local Bridge Contract",
+      dataStructures: [
+        "interface FeedPost { id: string; projectId: string; projectLabel: string; agentName: string; timeAgo: string; urgency: string; blocks: A2UIBlock[]; turns: Turn[]; comments: CommentNode[]; }",
+        "interface ProviderQuota { id: string; label: string; weeklyRemainingPct: number; resetCountdown: string; activeModel: string; fiveHourPct: number; }",
+        "type A2UIBlockType = 'KpiMetricRow' | 'Chart' | 'DecisionCard' | 'ComparisonTable' | 'PollBattle' | 'TaskList' | 'Stepper' | 'FilterableDataTable' | 'RiskCard' | 'OptionsGrid' | 'BudgetBreakdown' | 'Timeline' | 'SettingsSectionList';",
+      ],
+      stateMachine: [
+        "BRIDGE_OR_DEMO_INIT -> FEED_RANKED_BY_URGENCY -> A2UI_INTERACTION_OR_BOARD -> TRANSCRIPT_MODAL_OR_REPLY_DRAWER -> DISPATCH_FOLLOWUP",
+      ],
+    },
+    buildChecklist: [
+      {
+        phase: "Phase 1: Feed, Board, and Stationary Layout",
+        tasks: [
+          { label: "Build 240px left rail, 600px centered feed column, and symmetrical right gutter", done: true },
+          { label: "Implement Feed and Kanban Board (By Project and By Status) view switcher", done: true },
+          { label: "Add bottom-left provider quota meters with weekly and five-hour bars", done: true },
+        ],
+      },
+      {
+        phase: "Phase 2: 13 A2UI Blocks and Branching Threads",
+        tasks: [
+          { label: "Implement all 13 structured A2UI interactive block primitives", done: true },
+          { label: "Separate full session transcript chat bubbles from nested reply drawer branches", done: true },
+          { label: "Persist demo workflows, votes, checklist toggles, and pinned projects in localStorage", done: true },
+        ],
+      },
+      {
+        phase: "Phase 3: Bridge Contract and Public Showcase",
+        tasks: [
+          { label: "Document 5-endpoint Local Bridge HTTP contract and JSON block schemas in README", done: true },
+          { label: "Deploy standalone interactive demo to GitHub Pages (alimkhalelov.github.io/rbth-agent-platform)", done: true },
+          { label: "Publish App Store showcase card and live runner on alim.dest.page", done: true },
+        ],
+      },
+    ],
+    testChecklist: [
+      {
+        suite: "Layout and Interaction Invariants",
+        tests: [
+          { label: "Feed and Board views render cleanly at 1440px and 1280px with zero layout shift", passed: true, assertion: "assert(feedColumn.getBoundingClientRect().width === 600)" },
+          { label: "All 13 A2UI block primitives render interactive controls and persist state in localStorage", passed: true, assertion: "assert(renderedBlockTypes.length === 13)" },
+        ],
+      },
+      {
+        suite: "Local Bridge Contract and Provider Agnosticism",
+        tests: [
+          { label: "Provider rail configures multiple CLIs without locking into a single vendor", passed: true, assertion: "assert(providers.length >= 2 && supportsMultiParagraphPrompts === true)" },
+          { label: "Demo mode runs standalone offline with realistic synthetic multi-agent workflows", passed: true, assertion: "assert(localStorageState.posts.length > 0)" },
         ],
       },
     ],
