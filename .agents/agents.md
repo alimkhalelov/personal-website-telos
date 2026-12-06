@@ -20,6 +20,8 @@ Minimalistic personal portfolio website with articles for a Demiurge/Vibecoder (
 - `public/projects/residual-intellect`: 16:9 widescreen screenshots & authentic brand icon for Residual Intellect (Telegram Channel Promo Landing).
 - `public/projects/goal-classifier`: 16:9 widescreen screenshots & authentic brand icon for Plain — The Simple Planner (Minimalist Goal Clarification & Execution Diagnosis Workspace).
 - `public/projects/rabbithole`: 16:9 widescreen screenshots, video posters, and brand icon for Rabbithole (Living Apps Feed and FigJam Canvas Studio) paired with 6 videos hosted on Vercel Blob CDN.
+- `public/projects/rbth-agent-platform`: Compressed 720p30 launch video, WebP poster/screenshots, and squircle SVG icon for Agent Platform (What if you can ship with AI agents like you scroll social media posts?).
+- `src/content/tailored-profiles.json` & `src/app/{vendo,rosebud,opencrawl,pally,pluto}/page.tsx`: Tailored `noindex` outreach portfolio routes backed by `TailoredPortfolioPage`, synced PDF resumes (`public/2026_Alim_Khalelov_*_Resume.pdf`), and `VALID_OUTREACH_TARGETS` in `src/lib/email-pixel.ts`.
 - `src/components/resume/resume-section.tsx`: Authentic Resume section with executive profile, work history, skill domains, education, honors, and direct PDF downloads.
 - `content/articles`: Local Markdown files (until Outstatic fully configured).
 - **AI-Wiki Master Hook:** When capturing user intent/requirements (`raw/`), compiling project documentation (`wiki/`), recording architectural invariants, or managing the wiki portal — read `.agents/skills/wiki/SKILL.md` and follow its master router.
@@ -47,6 +49,7 @@ Minimalistic personal portfolio website with articles for a Demiurge/Vibecoder (
 - [x] Integrate Residual Intellect (/projects/residual-intellect) in 16:9 App Store layout with authentic icon, 5 widescreen screenshots, live portal runner, and public wiki specs.
 - [x] Integrate Goal Classifier (/projects/goal-classifier) in 16:9 App Store layout with four-dimension target icon, 5 widescreen screenshots, live workspace runner, and public wiki specs.
 - [x] Publish Rabbithole (/projects/rabbithole) in 16:9 App Store layout with 4 Vercel Blob CDN videos, 16:9 screenshots, live rbth.vercel.app runner, and public wiki specs.
+- [x] Publish Agent Platform (/projects/rbth-agent-platform) in 16:9 App Store layout with compressed launch video, WebP screenshots, live GitHub Pages runner, and public wiki specs.
 
 ## Known Issues & Fixes
 - **No "&" in App Descriptions**: Never use the ampersand symbol (`&`) in app descriptions, subtitles, or headlines (write `and` or natural phrasing instead).

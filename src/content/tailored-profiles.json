@@ -76,5 +76,122 @@
       "Shipped live portfolio products (alim.dest.page/rosebud): Rabbithole playable mini-app feed, Tempo interactive runner, Plain, and Ocus.",
       "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an innovative publisher ad format and automated GTM flow."
     ]
+  },
+  "opencrawl": {
+    "slug": "opencrawl",
+    "trackingTitle": "OpenCrawl Targeted Portfolio (shalin@damasqas.com)",
+    "subtitle": "AI-Native Product Manager",
+    "filename": "2026_Alim_Khalelov_Agentic_UI_PM_Resume.pdf",
+    "portfolioUrl": "https://alim.dest.page/opencrawl",
+    "summary": "AI-Native Product Manager with 5+ years leading 0-to-1 software, monetization, and user-facing workflows. Built Agent Platform and Rabbithole to test how urgency-ranked social feeds and structured decision cards replace raw terminal logs across parallel coding agents. Focused on rapid code prototyping, PRDs, and conversion telemetry.",
+    "projectOrder": [
+      "rbth-agent-platform",
+      "rabbithole",
+      "ocus",
+      "goal-classifier",
+      "nebuly",
+      "tempo"
+    ],
+    "skills": [
+      ["Product Strategy", "0-to-1 discovery, PRDs, Roadmapping, A/B testing, Linear, Agile/Scrum"],
+      ["Multi-Agent UX, Feeds", "Urgency-ranked feeds, Local CLI bridges, Structured decision cards, A2UI blocks"],
+      ["Analytics, Monetization", "Amplitude, Heap, FullStory, Pixels, Attribution, Retention loops"],
+      ["Prototyping, Engineering", "React, Next.js, TypeScript, Figma lo-fi mockups, Python, Playwright"]
+    ],
+    "exp1Bullets": [
+      "Built Agent Platform (alimkhalelov.github.io/rbth-agent-platform), turning parallel local coding-agent runs into an urgency-ranked social feed and Kanban board with 13 A2UI decision blocks.",
+      "Shipped Rabbithole (rbth.vercel.app), a living mini-apps social feed and split-screen canvas studio combining structured A2UI blocks with worker-cursor co-editing.",
+      "Designed an AI strategy product turning conversion telemetry and publisher budget constraints into structured go-to-market experiments, alongside Ocus workflow DAGs and Plain planner.",
+      "Co-founded a creator growth practice, aligning campaign workflows, attribution tracking, and pre-launch demand validation with clients."
+    ],
+    "exp2Bullets": [
+      "Led 0-to-1 strategy and execution of a gamified ad and onboarding network, shipping new monetization features on a weekly release cadence.",
+      "Built pixels and attribution workflows to measure advertiser ROI, scaling the active community from 0 to 10K users in 30 days.",
+      "Prototyped and tested 7+ product concepts through structured PRDs, Figma flows, Amplitude funnels, and Linear engineering QA sprints.",
+      "Signed integrations with 50+ content platforms while scoping API contracts and product tradeoffs directly with engineers."
+    ],
+    "achievements": [
+      "Shipped live interactive builds (alim.dest.page/opencrawl): Agent Platform multi-agent feed, Rabbithole canvas studio, Ocus workflow DAGs, Plain planner, and Nebuly brief.",
+      "Winner, GameDev AI Hackathon 2025 for an AI quest and story generator built around rapid creator iteration.",
+      "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an automated GTM pipeline and publisher ad format."
+    ]
+  },
+  "pally": {
+    "slug": "pally",
+    "trackingTitle": "Pally Targeted Portfolio (haz@pally.com)",
+    "subtitle": "AI-Native Product Manager",
+    "filename": "2026_Alim_Khalelov_Agentic_UI_PM_Resume.pdf",
+    "portfolioUrl": "https://alim.dest.page/pally",
+    "summary": "AI-Native Product Manager with 5+ years leading 0-to-1 software, monetization, and user-facing workflows. Built Agent Platform and Rabbithole to test how spatial social feeds and low-noise decision cards help people steer proactive agents without flooding personal chats. Focused on rapid prototyping, PRDs, and retention loops.",
+    "projectOrder": [
+      "rbth-agent-platform",
+      "rabbithole",
+      "ocus",
+      "goal-classifier",
+      "nebuly",
+      "tempo"
+    ],
+    "skills": [
+      ["Product Strategy", "0-to-1 discovery, PRDs, Roadmapping, A/B testing, Linear, Agile/Scrum"],
+      ["Social, Agentic Feeds", "Spatial social feeds, Low-noise decision cards, Branching reply drawers, A2UI blocks"],
+      ["Growth, Monetization", "Amplitude, Heap, FullStory, Pixels, Attribution, Retention loops"],
+      ["Prototyping, Engineering", "React, Next.js, TypeScript, Figma lo-fi mockups, Python, Playwright"]
+    ],
+    "exp1Bullets": [
+      "Built Agent Platform (alimkhalelov.github.io/rbth-agent-platform), ranking active agent runs above noise with clickable decision cards and a stationary branching reply drawer.",
+      "Shipped Rabbithole (rbth.vercel.app), a living mini-apps social feed and shared canvas where peers discover, remix, and co-edit lightweight tools.",
+      "Designed an AI strategy product turning conversion telemetry and publisher constraints into structured go-to-market experiments, alongside Ocus workflow DAGs and Plain planner.",
+      "Co-founded a creator growth practice, aligning campaign workflows, attribution tracking, and pre-launch demand validation with clients."
+    ],
+    "exp2Bullets": [
+      "Led 0-to-1 strategy and execution of a gamified ad and onboarding network, shipping new monetization features on a weekly release cadence.",
+      "Built pixels and attribution workflows to measure advertiser ROI, scaling the active community from 0 to 10K users in 30 days.",
+      "Prototyped and tested 7+ product concepts through structured PRDs, Figma flows, Amplitude funnels, and Linear engineering QA sprints.",
+      "Signed integrations with 50+ content platforms while scoping API contracts and product tradeoffs directly with engineers."
+    ],
+    "achievements": [
+      "Shipped live interactive builds (alim.dest.page/pally): Agent Platform decision feed, Rabbithole social canvas, Ocus workflow DAGs, Plain planner, and Nebuly brief.",
+      "Winner, GameDev AI Hackathon 2025 for an AI quest and story generator built around rapid creator iteration.",
+      "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an automated GTM pipeline and publisher ad format."
+    ]
+  },
+  "pluto": {
+    "slug": "pluto",
+    "trackingTitle": "Pluto Targeted Portfolio (sahil-seth-pluto)",
+    "subtitle": "AI-Native Product Manager",
+    "filename": "2026_Alim_Khalelov_Agentic_UI_PM_Resume.pdf",
+    "portfolioUrl": "https://alim.dest.page/pluto",
+    "summary": "AI-Native Product Manager with 5+ years leading 0-to-1 software, monetization, and user-facing workflows. Built Agent Platform and Rabbithole to turn dense agent context into visual social feeds and scannable decision cards people can inspect in seconds. Focused on rapid prototyping, PRDs, and conversion telemetry.",
+    "projectOrder": [
+      "rbth-agent-platform",
+      "rabbithole",
+      "ocus",
+      "goal-classifier",
+      "nebuly",
+      "tempo"
+    ],
+    "skills": [
+      ["Product Strategy", "0-to-1 discovery, PRDs, Roadmapping, A/B testing, Linear, Agile/Scrum"],
+      ["Agent Profiles, Discovery", "Living agent cards, Visual social feeds, Scannable decision blocks, FigJam canvas"],
+      ["Analytics, Monetization", "Amplitude, Heap, FullStory, Pixels, Attribution, Retention loops"],
+      ["Prototyping, Engineering", "React, Next.js, TypeScript, Figma lo-fi mockups, Python, Playwright"]
+    ],
+    "exp1Bullets": [
+      "Built Agent Platform (alimkhalelov.github.io/rbth-agent-platform), turning dense agent transcripts into an urgency-ranked social feed and Kanban board with 13 scannable A2UI blocks.",
+      "Shipped Rabbithole (rbth.vercel.app), a living mini-apps social feed and split-screen canvas workspace where user ideas render as interactive cards in seconds.",
+      "Designed an AI strategy product turning conversion telemetry and publisher constraints into structured go-to-market experiments, alongside Ocus workflow DAGs and Plain planner.",
+      "Co-founded a creator growth practice, aligning campaign workflows, attribution tracking, and pre-launch demand validation with clients."
+    ],
+    "exp2Bullets": [
+      "Led 0-to-1 strategy and execution of a gamified ad and onboarding network, shipping new monetization features on a weekly release cadence.",
+      "Built pixels and attribution workflows to measure advertiser ROI, scaling the active community from 0 to 10K users in 30 days.",
+      "Prototyped and tested 7+ product concepts through structured PRDs, Figma flows, Amplitude funnels, and Linear engineering QA sprints.",
+      "Signed integrations with 50+ content platforms while scoping API contracts and product tradeoffs directly with engineers."
+    ],
+    "achievements": [
+      "Shipped live interactive builds (alim.dest.page/pluto): Agent Platform feed and board, Rabbithole living cards, Ocus workflow DAGs, Plain planner, and Nebuly brief.",
+      "Winner, GameDev AI Hackathon 2025 for an AI quest and story generator built around rapid creator iteration.",
+      "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an automated GTM pipeline and publisher ad format."
+    ]
   }
 }

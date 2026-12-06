@@ -20,6 +20,9 @@ const VALID_OUTREACH_TARGETS = new Set([
   "vendo",
   "rosebud",
   "cygrid",
+  "opencrawl",
+  "pally",
+  "pluto",
   "test-self",
 ]);
 
