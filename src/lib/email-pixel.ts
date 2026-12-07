@@ -24,6 +24,7 @@ const VALID_OUTREACH_TARGETS = new Set([
   "pally",
   "pluto",
   "propello",
+  "elbic",
   "test-self",
 ]);
 

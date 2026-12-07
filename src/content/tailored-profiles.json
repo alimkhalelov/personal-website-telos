@@ -232,5 +232,45 @@
       "Winner, GameDev AI Hackathon 2025 for an AI quest and story generator built around rapid creator iteration.",
       "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an automated GTM pipeline and publisher ad format."
     ]
+  },
+  "elbic": {
+    "slug": "elbic",
+    "trackingTitle": "Elbic Targeted Portfolio (elbic-ai)",
+    "subtitle": "AI-Native Product Manager",
+    "filename": "2026_Alim_Khalelov_Voice_AI_PM_Resume.pdf",
+    "portfolioUrl": "https://alim.dest.page/elbic",
+    "summary": "AI-Native Product Manager with 5+ years leading 0-to-1 software, monetization, and compliance-heavy AI workflows. Built Sovereign Call Audit Canvas and Ocus EU regulatory DAGs to test zero-retention voice auditing and verifiable entity extraction. Focused on rapid code prototyping, PRDs, and measurable conversion telemetry.",
+    "projectOrder": [
+      "voice-audit",
+      "rbth-agent-platform",
+      "ocus",
+      "rabbithole",
+      "nebuly",
+      "goal-classifier",
+      "tempo"
+    ],
+    "skills": [
+      ["Product Strategy", "0-to-1 discovery, PRDs, Roadmapping, A/B testing, Linear, Agile/Scrum"],
+      ["Voice AI, Compliance", "Zero-retention call flows, Verifiable entity schemas, EU regulatory DAGs, Guardrails"],
+      ["Analytics, Monetization", "Amplitude, Heap, FullStory, Pixels, Attribution, Retention loops"],
+      ["Prototyping, Engineering", "React, Next.js, TypeScript, Web Speech API, Python, Playwright"]
+    ],
+    "exp1Bullets": [
+      "Built Sovereign Call Audit Canvas (alim.dest.page/voice-audit), a zero-retention voice audit prototype mapping live calls to locked FHIR R4 and ISO 20022 schemas.",
+      "Shipped Agent Platform (alimkhalelov.github.io/rbth-agent-platform) and Rabbithole (rbth.vercel.app), turning parallel AI workflows into urgency-ranked feeds and 13 A2UI blocks.",
+      "Designed Ocus EU compliance DAGs translating MiCA and DORA rules into 31-node operational cockpits, alongside AI strategy tools and encrypted planner Plain.",
+      "Co-founded a creator growth practice, aligning campaign workflows, attribution tracking, and pre-launch demand validation with clients."
+    ],
+    "exp2Bullets": [
+      "Led 0-to-1 strategy and execution of a gamified ad and onboarding network, shipping new monetization features on a weekly release cadence.",
+      "Built pixels and attribution workflows to measure advertiser ROI, scaling the active community from 0 to 10K users in 30 days.",
+      "Prototyped and tested 7+ product concepts through structured PRDs, Figma flows, Amplitude funnels, and Linear engineering QA sprints.",
+      "Signed integrations with 50+ content platforms while scoping API contracts and product tradeoffs directly with engineers."
+    ],
+    "achievements": [
+      "Shipped live interactive builds (alim.dest.page/elbic): Sovereign Call Audit Canvas, Agent Platform, Ocus EU compliance DAGs, and Rabbithole.",
+      "Winner, GameDev AI Hackathon 2025 for an AI quest and story generator built around rapid creator iteration.",
+      "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an automated GTM pipeline and publisher ad format."
+    ]
   }
 }

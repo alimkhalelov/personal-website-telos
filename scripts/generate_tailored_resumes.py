@@ -14,8 +14,8 @@ DEFAULT_PREVIEW_DIR = Path(
     r"C:\Users\alimz\.gemini\antigravity\brain\5debd306-470a-4124-87e0-5d4e1698a846\scratch"
 )
 
-TARGET_SLUGS = ("opencrawl", "pally", "pluto", "propello")
-BANNED_COMPANY_WORDS = ("opencrawl", "pally", "pluto", "propello")
+TARGET_SLUGS = ("opencrawl", "pally", "pluto", "propello", "elbic")
+BANNED_COMPANY_WORDS = ("opencrawl", "pally", "pluto", "propello", "elbic")
 
 BASE_CSS = """
     @page {
@@ -398,15 +398,17 @@ def verify_pdf(profile: dict, pdf_path: Path, png_path: Path | None = None) -> t
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--verify", action="store_true", help="Verify existing PDFs only")
+    parser.add_argument("--slug", default=None, help="Optional single slug to process")
     parser.add_argument("--preview-dir", default=str(DEFAULT_PREVIEW_DIR))
     args = parser.parse_args()
 
     profiles = json.loads(PROFILES_PATH.read_text(encoding="utf-8"))
     seen_filenames: set[str] = set()
     preview_dir = Path(args.preview_dir)
+    selected_slugs = (args.slug,) if args.slug else TARGET_SLUGS
 
     if args.verify:
-        for slug in TARGET_SLUGS:
+        for slug in selected_slugs:
             p = profiles[slug]
             assert p["filename"] not in seen_filenames, f"Shared PDF filename detected: {p['filename']}"
             seen_filenames.add(p["filename"])
@@ -418,7 +420,7 @@ def main() -> None:
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         try:
-            for slug in TARGET_SLUGS:
+            for slug in selected_slugs:
                 p = profiles[slug]
                 assert p["filename"] not in seen_filenames, f"Shared PDF filename detected: {p['filename']}"
                 seen_filenames.add(p["filename"])

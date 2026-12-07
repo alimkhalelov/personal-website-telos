@@ -40,7 +40,7 @@ export interface ProjectDetail {
   tldr: string;
   headline: string;
   demoUrl: string;
-  demoType: "wiki" | "presentation" | "skill-visualizer" | "styleref" | "bloobs" | "teamwork" | "boost" | "tempo" | "ocus" | "residual-intellect" | "goal-classifier" | "nebuly" | "rabbithole" | "rbth-agent-platform";
+  demoType: "wiki" | "presentation" | "skill-visualizer" | "styleref" | "bloobs" | "teamwork" | "boost" | "tempo" | "ocus" | "residual-intellect" | "goal-classifier" | "nebuly" | "rabbithole" | "rbth-agent-platform" | "voice-audit";
   demoLabel: string;
   badges: string[];
   overview: string;
@@ -1194,6 +1194,141 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         tests: [
           { label: "Provider rail configures multiple CLIs without locking into a single vendor", passed: true, assertion: "assert(providers.length >= 2 && supportsMultiParagraphPrompts === true)" },
           { label: "Demo mode runs standalone offline with realistic synthetic multi-agent workflows", passed: true, assertion: "assert(localStorageState.posts.length > 0)" },
+        ],
+      },
+    ],
+  },
+  // 0g. Sovereign Call Audit Canvas (Ring 1 EU Healthcare and BFSI Voice Verification)
+  {
+    slug: "voice-audit",
+    command: "/voice-audit",
+    title: "Sovereign Call Audit",
+    subtitle: "Zero-Retention EU Healthcare and BFSI Voice Verification",
+    headline: "Real-time verifiable action canvas for on-prem regulated voice workflows with immediate raw audio buffer purging",
+    category: "app",
+    tag: "Sovereign Voice Audit and Compliance",
+    accentColor: "#10b981",
+    accentGradient: "from-emerald-500/20 via-slate-700/10 to-transparent",
+    initiationDate: "2026-12-07",
+    dateDisplay: "Dec 2026",
+    timeAgo: "Today",
+    thumbnailSrc: "/projects/voice-audit/01-hospital-intake.webp",
+    iconSrc: "/projects/voice-audit/icon.svg",
+    tldr: "A Ring 1 client-side interactive prototype demonstrating how regulated EU hospital intake (DE/EN) and SEPA wire authorization calls stream at ~39ms chunk cadence, purge raw PCM audio buffers in volatile memory, and lock extracted entities (Consent, Medication and Dosage, IBAN, Amount, Booking Slot) into signed FHIR R4 or ISO 20022 compliance JSON.",
+    demoUrl: "/voice-audit",
+    demoType: "voice-audit",
+    demoLabel: "Launch Sovereign Call Audit",
+    badges: ["On-Prem EU Node", "Zero Audio Retention", "FHIR R4", "ISO 20022", "Web Speech Live Mic", "SHA-256 Entity Lock"],
+    overview: "Regulated healthcare and BFSI voice workflows break when teams either retain sensitive raw call audio or rely on unverified free-text transcripts. Sovereign Call Audit Canvas pairs a live streaming buffer purge indicator with a structured right-hand entity verification canvas so compliance operators inspect, verify, and cryptographically lock FHIR R4 and ISO 20022 payloads in real time.",
+    generativeTheme: "emerald-terminal",
+    isPublic: true,
+    appStoreLayout: true,
+    aspectRatio: "16/9",
+    screenshots: [
+      "/projects/voice-audit/01-hospital-intake.webp",
+      "/projects/voice-audit/02-sepa-wire-check.webp",
+      "/projects/voice-audit/03-compliance-json.webp",
+    ],
+    visualizer: {
+      heroTitle: "SOVEREIGN_CALL_AUDIT_CANVAS",
+      subNamespace: "voice.audit.zero_retention.v1",
+      nodes: [
+        {
+          id: "node-1",
+          step: "01",
+          title: "Dual Domain Intake Modes",
+          accent: "text-emerald-400",
+          description: [
+            "Switches cleanly between Hospital Intake (DE/EN) and SEPA Wire Check (BFSI)",
+            "Tracks On-Prem EU Node status, Zero Audio Retention, and ~39ms chunk cadence",
+            "Supports deterministic stream replay plus browser Web Speech API live microphone fallback",
+          ],
+        },
+        {
+          id: "node-2",
+          step: "02",
+          title: "Volatile Buffer Purge",
+          accent: "text-sky-400",
+          description: [
+            "Renders live 32-band audio frame waveform during simulated or spoken capture",
+            "Displays scrubbed kilobyte count against 0 B retained raw audio",
+            "Emits Raw Audio Purged -> Signed Schema Kept audit indicator per chunk",
+          ],
+        },
+        {
+          id: "node-3",
+          step: "03",
+          title: "Verifiable Entity Canvas",
+          accent: "text-emerald-300",
+          description: [
+            "Extracts Consent, Medication and Dosage, IBAN, Amount, and Booking Slot in real time",
+            "Maps each entity directly to FHIR R4 or ISO 20022 schema paths",
+            "Provides 1-click Verify and Lock per field or bulk confirmation",
+          ],
+        },
+        {
+          id: "node-4",
+          step: "04",
+          title: "Signed Compliance Export",
+          accent: "text-slate-200",
+          description: [
+            "Recomputes WebCrypto SHA-256 payload digest dynamically on every state transition",
+            "Previews full FHIR R4 Bundle or ISO 20022 pain.001.001.09 envelope",
+            "Copies or downloads structured JSON client-side with zero paid API keys",
+          ],
+        },
+      ],
+    },
+    specSDD: {
+      inputs: [
+        "Domain mode selection (Hospital Intake DE/EN or SEPA Wire Check BFSI)",
+        "Simulated ~39ms chunk stream or live browser Web Speech API microphone audio",
+        "Operator 1-click Verify and Lock confirmations per extracted entity",
+      ],
+      outputs: [
+        "Real-time bilingual transcript stream with live scrubbed-byte telemetry",
+        "Locked structured entity cards (Consent, Medication and Dosage, IBAN, Amount, Booking Slot)",
+        "Exportable FHIR R4 / ISO 20022 compliance JSON with SHA-256 digest",
+      ],
+      invariants: [
+        "Zero raw audio bytes retained after chunk parsing (audioRetentionBytes === 0)",
+        "100% client-side execution requiring zero external paid API keys",
+        "Graceful error state and simulated fallback when Web Speech API is unavailable",
+      ],
+      coreEngine: "Client-Side Streaming Entity Extractor, Buffer Scrubbing Simulator, and SHA-256 Compliance Serializer",
+      dataStructures: [
+        "type AuditMode = 'hospital' | 'sepa';",
+        "type EntityKey = 'consent' | 'medication' | 'iban' | 'amount' | 'bookingSlot';",
+        "interface TranscriptChunk { id: string; atMs: number; speaker: string; lang: string; text: string; updates: Partial<Record<EntityKey, string>>; scrubbedBytes: number; }",
+      ],
+      stateMachine: [
+        "IDLE -> STREAMING_OR_MIC -> ENTITIES_EXTRACTED -> VERIFY_AND_LOCK -> SIGNED_JSON_EXPORT",
+      ],
+    },
+    buildChecklist: [
+      {
+        phase: "Phase 1: Domain Presets and Speech Extractor",
+        tasks: [
+          { label: "Define Hospital Intake (DE/EN) and SEPA Wire Check (BFSI) stream scripts", done: true },
+          { label: "Build deterministic entity parser for Web Speech API live microphone transcripts", done: true },
+          { label: "Implement FHIR R4 and ISO 20022 compliance JSON serializer", done: true },
+        ],
+      },
+      {
+        phase: "Phase 2: Sovereign Workbench Canvas",
+        tasks: [
+          { label: "Build telemetry bar, 32-band waveform, and raw audio purge readout", done: true },
+          { label: "Implement 1-click Verify and Lock entity cards with WebCrypto SHA-256 digest", done: true },
+          { label: "Add clipboard copy fallback and JSON export download", done: true },
+        ],
+      },
+    ],
+    testChecklist: [
+      {
+        suite: "Zero-Retention and Schema Verification",
+        tests: [
+          { label: "Compliance JSON always enforces audioRetentionBytes === 0", passed: true, assertion: "assert(envelope.audit.audioRetentionBytes === 0)" },
+          { label: "Entity locks update SHA-256 digest and verifiedFields array", passed: true, assertion: "assert(envelope.audit.verifiedFields.length > 0)" },
         ],
       },
     ],
