@@ -204,7 +204,7 @@ export function VariantSovereignStrip() {
       {drawerOpen && (
         <aside
           aria-label="Compliance telemetry and JSON export"
-          className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#111318] p-6 pb-24 z-50 flex flex-col gap-5 overflow-y-auto animate-in fade-in slide-in-from-right-4 duration-200"
+          className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#111318] p-6 pb-24 z-50 flex flex-col gap-5 overflow-y-auto voice-audit-drawer-enter"
         >
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">{engine.modeConfig.standard} Envelope</h2>

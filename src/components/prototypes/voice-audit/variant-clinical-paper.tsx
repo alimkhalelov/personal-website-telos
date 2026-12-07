@@ -92,7 +92,7 @@ export function VariantClinicalPaper() {
               <button
                 type="button"
                 onClick={engine.startSimulatedStream}
-                className="min-h-[44px] px-4 rounded-xl bg-[#141413] text-[#f7f4ee] text-base font-medium whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-[#141413] text-[#f7f4ee] text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141413] cursor-pointer"
               >
                 Simulate Stream
               </button>
@@ -146,7 +146,7 @@ export function VariantClinicalPaper() {
                 <button
                   type="button"
                   onClick={engine.lockAllExtracted}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] cursor-pointer"
                 >
                   Verify All
                 </button>
@@ -176,7 +176,7 @@ export function VariantClinicalPaper() {
                       type="button"
                       disabled={!value}
                       onClick={() => engine.toggleLockField(field.key)}
-                      className={`min-h-[44px] px-4 rounded-xl text-base font-medium whitespace-nowrap shrink-0 transition-transform duration-100 ease-out active:scale-[0.96] ${
+                      className={`min-h-[44px] px-4 rounded-xl text-base font-medium whitespace-nowrap shrink-0 transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] ${
                         !value
                           ? "bg-[#e5dfd3] text-[#78716c] opacity-55 cursor-not-allowed"
                           : isLocked
@@ -195,21 +195,21 @@ export function VariantClinicalPaper() {
               <button
                 type="button"
                 onClick={() => setShowJson((v) => !v)}
-                className="min-h-[44px] px-4 rounded-xl bg-[#f7f4ee] text-[#141413] text-base font-medium whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-[#f7f4ee] text-[#141413] text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141413] cursor-pointer"
               >
                 {showJson ? `Hide ${engine.modeConfig.standard}` : `Inspect ${engine.modeConfig.standard}`}
               </button>
               <button
                 type="button"
                 onClick={engine.handleCopyJson}
-                className="min-h-[44px] px-4 rounded-xl bg-[#f7f4ee] text-[#141413] text-base font-medium whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-[#f7f4ee] text-[#141413] text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141413] cursor-pointer"
               >
                 {engine.copiedJson ? "Copied" : "Copy JSON"}
               </button>
               <button
                 type="button"
                 onClick={engine.handleDownloadJson}
-                className="min-h-[44px] px-4 rounded-xl bg-[#f7f4ee] text-[#141413] text-base font-medium whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-[#f7f4ee] text-[#141413] text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141413] cursor-pointer"
               >
                 Export
               </button>

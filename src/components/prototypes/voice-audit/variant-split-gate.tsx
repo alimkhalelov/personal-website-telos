@@ -84,7 +84,7 @@ export function VariantSplitGate() {
               <button
                 type="button"
                 onClick={engine.startSimulatedStream}
-                className="min-h-[44px] px-4 rounded-xl bg-emerald-500 text-[#090a0b] text-base font-semibold whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-emerald-500 text-[#090a0b] text-base font-semibold whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 cursor-pointer"
               >
                 Simulate Stream
               </button>
@@ -138,7 +138,7 @@ export function VariantSplitGate() {
               <button
                 type="button"
                 onClick={engine.lockAllExtracted}
-                className="min-h-[44px] px-4 rounded-xl bg-emerald-500 text-[#090a0b] text-base font-semibold whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-emerald-500 text-[#090a0b] text-base font-semibold whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 cursor-pointer"
               >
                 Verify All
               </button>
@@ -168,7 +168,7 @@ export function VariantSplitGate() {
                     type="button"
                     disabled={!value}
                     onClick={() => engine.toggleLockField(field.key)}
-                    className={`min-h-[44px] px-4 rounded-xl text-base font-medium whitespace-nowrap shrink-0 transition-transform duration-100 ease-out active:scale-[0.96] ${
+                    className={`min-h-[44px] px-4 rounded-xl text-base font-medium whitespace-nowrap shrink-0 transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 ${
                       !value
                         ? "bg-[#2b2f36] text-zinc-500 opacity-55 cursor-not-allowed"
                         : isLocked
@@ -190,14 +190,14 @@ export function VariantSplitGate() {
                 <button
                   type="button"
                   onClick={engine.handleCopyJson}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#22252b] hover:bg-[#2c3038] text-zinc-100 text-base font-medium whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl bg-[#22252b] hover:bg-[#2c3038] text-zinc-100 text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-300 cursor-pointer"
                 >
                   {engine.copiedJson ? "Copied" : "Copy JSON"}
                 </button>
                 <button
                   type="button"
                   onClick={engine.handleDownloadJson}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#22252b] hover:bg-[#2c3038] text-zinc-100 text-base font-medium whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl bg-[#22252b] hover:bg-[#2c3038] text-zinc-100 text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-300 cursor-pointer"
                 >
                   Export
                 </button>
