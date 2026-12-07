@@ -14,8 +14,8 @@ DEFAULT_PREVIEW_DIR = Path(
     r"C:\Users\alimz\.gemini\antigravity\brain\5debd306-470a-4124-87e0-5d4e1698a846\scratch"
 )
 
-TARGET_SLUGS = ("opencrawl", "pally", "pluto")
-BANNED_COMPANY_WORDS = ("opencrawl", "pally", "pluto")
+TARGET_SLUGS = ("opencrawl", "pally", "pluto", "propello")
+BANNED_COMPANY_WORDS = ("opencrawl", "pally", "pluto", "propello")
 
 BASE_CSS = """
     @page {

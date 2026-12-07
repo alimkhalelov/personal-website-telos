@@ -23,6 +23,7 @@ const VALID_OUTREACH_TARGETS = new Set([
   "opencrawl",
   "pally",
   "pluto",
+  "propello",
   "test-self",
 ]);
 
