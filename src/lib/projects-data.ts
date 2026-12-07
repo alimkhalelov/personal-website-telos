@@ -52,7 +52,7 @@ export interface ProjectDetail {
   aspectRatio?: "9/16" | "16/9";
   videoSrc?: string;
   videoPoster?: string;
-  videos?: { src: string; poster?: string; label?: string }[];
+  videos?: { src: string; poster?: string; label?: string; ambient?: boolean }[];
   screenshots?: string[];
   visualizer: {
     heroTitle: string;
@@ -235,7 +235,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
     initiationDate: "2026-11-07",
     dateDisplay: "Nov 2026",
     timeAgo: "1 day ago",
-    thumbnailSrc: "/projects/ocus/ocus.cc.gif",
+    thumbnailSrc: "/projects/ocus/ocus-preview-poster.webp",
     iconSrc: "/projects/ocus/icon.svg",
     tldr: "An institutional operating system that translates complex EU regulatory directives (MiCA, DORA, DAC8) into an executable 31-node operations DAG and an interactive launch cockpit with real-time critical path calculation, 15-week Gantt milestones, and Tier-1 banking integrations.",
     demoUrl: "https://ocus-eu.vercel.app",
@@ -249,8 +249,19 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
     aspectRatio: "16/9",
     videoSrc: "/projects/ocus/ocus-launch-video.mp4",
     videoPoster: "/projects/ocus/01-landing-hero.webp",
+    videos: [
+      {
+        src: "/projects/ocus/ocus-preview.mp4",
+        poster: "/projects/ocus/ocus-preview-poster.webp",
+        ambient: true,
+      },
+      {
+        src: "/projects/ocus/ocus-launch-video.mp4",
+        poster: "/projects/ocus/01-landing-hero.webp",
+        label: "Launch Film",
+      },
+    ],
     screenshots: [
-      "/projects/ocus/ocus.cc.gif",
       "/projects/ocus/01-landing-hero.webp",
       "/projects/ocus/02-landing-dag-interactive.webp",
       "/projects/ocus/03-platform-launch-map.webp",
@@ -898,7 +909,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
       },
       {
         src: "https://cqczubkyhfnrv3c5.public.blob.vercel-storage.com/rabbithole/rabbithole-feed-brag.mp4",
-        poster: "/projects/rabbithole/00-feed-brag-poster.jpg",
+        poster: "/projects/rabbithole/00-feed-brag-poster.webp",
         label: "Feed Skins",
       },
       {

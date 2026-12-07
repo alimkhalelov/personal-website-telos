@@ -9,6 +9,7 @@ export interface AppStoreVideoItem {
   src: string;
   poster?: string;
   label?: string;
+  ambient?: boolean;
 }
 
 export interface AppStoreCardProps {
@@ -31,16 +32,49 @@ interface AppStoreVideoCardProps {
   src: string;
   poster?: string;
   label?: string;
+  ambient?: boolean;
   is169: boolean;
   title: string;
   scrollRootRef: React.RefObject<HTMLDivElement | null>;
   priority?: boolean;
 }
 
+// Single shared post-load gate so video streams and offscreen media never delay window.load.
+let postLoadReady = false;
+let postLoadScheduled = false;
+const postLoadListeners = new Set<() => void>();
+
+function subscribePostLoad(cb: () => void): () => void {
+  if (postLoadReady) {
+    cb();
+    return () => {};
+  }
+  postLoadListeners.add(cb);
+  if (!postLoadScheduled && typeof window !== "undefined") {
+    postLoadScheduled = true;
+    const unlock = () => {
+      window.setTimeout(() => {
+        postLoadReady = true;
+        postLoadListeners.forEach((fn) => fn());
+        postLoadListeners.clear();
+      }, 150);
+    };
+    if (document.readyState === "complete") {
+      unlock();
+    } else {
+      window.addEventListener("load", unlock, { once: true });
+    }
+  }
+  return () => {
+    postLoadListeners.delete(cb);
+  };
+}
+
 function AppStoreVideoCard({
   src,
   poster,
   label,
+  ambient = false,
   is169,
   title,
   scrollRootRef,
@@ -49,12 +83,18 @@ function AppStoreVideoCard({
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [isMuted, setIsMuted] = React.useState(true);
+  const [isPageLoaded, setIsPageLoaded] = React.useState(false);
+  const [isNearViewport, setIsNearViewport] = React.useState(priority);
   const [isFrameReady, setIsFrameReady] = React.useState(false);
-  const [activeSrc, setActiveSrc] = React.useState<string | undefined>(priority ? src : undefined);
-  const [shouldPlay, setShouldPlay] = React.useState(priority);
+  const [activeSrc, setActiveSrc] = React.useState<string | undefined>(undefined);
+  const [shouldPlay, setShouldPlay] = React.useState(false);
+
+  React.useEffect(() => {
+    return subscribePostLoad(() => setIsPageLoaded(true));
+  }, []);
 
   const attemptPlay = React.useCallback((video: HTMLVideoElement | null) => {
-    if (!video || !video.src) return;
+    if (!video || !video.src || !video.paused) return;
     video.play().catch(() => {
       video.muted = true;
       setIsMuted(true);
@@ -62,8 +102,7 @@ function AppStoreVideoCard({
     });
   }, []);
 
-  // Dual-axis visibility: activate stream only when visible BOTH vertically (viewport)
-  // and horizontally (inside scrollRootRef) and settled for 120ms.
+  // Dual-axis visibility: defer stream src until post-load AND visible on both axes.
   React.useEffect(() => {
     const container = containerRef.current;
     const scrollRoot = scrollRootRef.current;
@@ -79,7 +118,11 @@ function AppStoreVideoCard({
         settleTimer = null;
       }
 
-      const visible = verticalVisible && horizontalVisible;
+      if (verticalVisible && horizontalVisible) {
+        setIsNearViewport(true);
+      }
+
+      const visible = isPageLoaded && verticalVisible && horizontalVisible;
       if (visible) {
         settleTimer = window.setTimeout(() => {
           setActiveSrc((prev) => prev || src);
@@ -99,7 +142,7 @@ function AppStoreVideoCard({
         verticalVisible = entry.isIntersecting;
         syncVisibility();
       },
-      { threshold: 0.25 }
+      { threshold: 0.05 }
     );
     verticalObserver.observe(container);
 
@@ -115,22 +158,22 @@ function AppStoreVideoCard({
       horizontalObserver.observe(container);
     }
 
+    syncVisibility();
+
     return () => {
       if (settleTimer !== null) window.clearTimeout(settleTimer);
       verticalObserver.disconnect();
       horizontalObserver?.disconnect();
     };
-  }, [src, scrollRootRef, priority]);
+  }, [src, scrollRootRef, priority, isPageLoaded]);
 
-  // Synchronize DOM src commit with playback without race conditions
+  // Trigger playback directly since preload="none" only buffers once play() or load() runs.
   React.useEffect(() => {
     const video = videoRef.current;
     if (!video || !activeSrc) return;
 
     if (shouldPlay) {
-      if (video.readyState >= 2) {
-        attemptPlay(video);
-      }
+      attemptPlay(video);
     } else if (!video.paused) {
       video.pause();
     }
@@ -167,6 +210,8 @@ function AppStoreVideoCard({
     setIsMuted(nextMuted);
   };
 
+  const shouldRenderPoster = Boolean(poster && (priority || isNearViewport || isPageLoaded));
+
   return (
     <div
       ref={containerRef}
@@ -182,11 +227,10 @@ function AppStoreVideoCard({
       <video
         ref={videoRef}
         src={activeSrc}
-        poster={poster}
         playsInline
         loop
         muted={isMuted}
-        preload={priority ? "auto" : activeSrc ? "metadata" : "none"}
+        preload="none"
         onLoadedData={() => {
           setIsFrameReady(true);
           if (shouldPlay) attemptPlay(videoRef.current);
@@ -199,6 +243,27 @@ function AppStoreVideoCard({
         aria-label={`${title} launch video preview`}
       />
 
+      {/* Render poster via Image instead of <video poster> so offscreen posters never bypass lazy loading */}
+      {shouldRenderPoster && poster && (
+        <Image
+          src={poster}
+          alt={`${title} preview poster`}
+          fill
+          unoptimized={true}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "low"}
+          decoding="async"
+          sizes={
+            is169
+              ? "(max-width: 640px) 300px, (max-width: 1024px) 420px, 480px"
+              : "(max-width: 640px) 205px, (max-width: 1024px) 245px, 280px"
+          }
+          className={`object-cover pointer-events-none transition-opacity duration-300 ${
+            isFrameReady ? "opacity-0" : "opacity-100"
+          }`}
+        />
+      )}
+
       {/* Non-blocking shimmer veil only when no poster exists and stream hasn't decoded yet */}
       {!poster && (
         <div
@@ -209,24 +274,26 @@ function AppStoreVideoCard({
         />
       )}
 
-      {/* Bottom Controls Overlay: Preview Badge & Sound Toggle */}
-      <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 flex items-center justify-between opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity pointer-events-none">
-        <span className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-white/90 bg-black/60 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/15 pointer-events-auto shadow-sm">
-          {label || "Preview"}
-        </span>
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={isMuted ? "Unmute video" : "Mute video"}
-          className="p-1.5 sm:p-2 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white/90 hover:text-white transition-all pointer-events-auto shadow-sm"
-        >
-          {isMuted ? (
-            <VolumeX className="w-4 h-4" />
-          ) : (
-            <Volume2 className="w-4 h-4" />
-          )}
-        </button>
-      </div>
+      {/* Bottom Controls Overlay: Preview Badge & Sound Toggle (omitted for silent ambient loops) */}
+      {!ambient && (
+        <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 flex items-center justify-between opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity pointer-events-none">
+          <span className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-white/90 bg-black/60 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/15 pointer-events-auto shadow-sm">
+            {label || "Preview"}
+          </span>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? "Unmute video" : "Mute video"}
+            className="p-1.5 sm:p-2 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white/90 hover:text-white transition-all pointer-events-auto shadow-sm"
+          >
+            {isMuted ? (
+              <VolumeX className="w-4 h-4" />
+            ) : (
+              <Volume2 className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -242,7 +309,33 @@ function AppStoreScreenshotCard({
   is169: boolean;
   priority?: boolean;
 }) {
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const placeholderRef = React.useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = React.useState(priority);
+
+  React.useEffect(() => {
+    if (priority || shouldLoad) return;
+
+    const unsubscribe = subscribePostLoad(() => setShouldLoad(true));
+    const el = containerRef.current;
+    if (!el) return unsubscribe;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "150px 150px" }
+    );
+    observer.observe(el);
+
+    return () => {
+      unsubscribe();
+      observer.disconnect();
+    };
+  }, [priority, shouldLoad]);
 
   const hidePlaceholder = React.useCallback(() => {
     if (placeholderRef.current) {
@@ -261,6 +354,7 @@ function AppStoreScreenshotCard({
 
   return (
     <div
+      ref={containerRef}
       className={`relative flex-none overflow-hidden bg-neutral-950 snap-start transition-all ${
         is169
           ? "w-[300px] sm:w-[420px] md:w-[480px] aspect-video rounded-[20px]"
@@ -272,24 +366,26 @@ function AppStoreScreenshotCard({
         aria-hidden="true"
         className="absolute inset-0 skeleton-shimmer pointer-events-none"
       />
-      <Image
-        ref={handleImgRef}
-        src={src}
-        alt={alt}
-        fill
-        unoptimized={true}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "low"}
-        decoding="async"
-        onLoad={hidePlaceholder}
-        onError={hidePlaceholder}
-        sizes={
-          is169
-            ? "(max-width: 640px) 300px, (max-width: 1024px) 420px, 480px"
-            : "(max-width: 640px) 205px, (max-width: 1024px) 245px, 280px"
-        }
-        className="object-cover"
-      />
+      {shouldLoad && (
+        <Image
+          ref={handleImgRef}
+          src={src}
+          alt={alt}
+          fill
+          unoptimized={true}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "low"}
+          decoding="async"
+          onLoad={hidePlaceholder}
+          onError={hidePlaceholder}
+          sizes={
+            is169
+              ? "(max-width: 640px) 300px, (max-width: 1024px) 420px, 480px"
+              : "(max-width: 640px) 205px, (max-width: 1024px) 245px, 280px"
+          }
+          className="object-cover"
+        />
+      )}
     </div>
   );
 }
@@ -325,7 +421,6 @@ export function AppStoreProjectCard({
   isPublic = true,
   className = "",
   aspectRatio = "9/16",
-  slug,
   priority = false,
 }: AppStoreCardProps) {
   const { isAdmin } = useAuth();
@@ -457,7 +552,7 @@ export function AppStoreProjectCard({
             paddingRight: "3rem",
           }}
         >
-          {/* If first screenshot is an animated GIF (e.g. ocus.cc.gif), place it FIRST before the video */}
+          {/* Optional animated GIF lead card if present */}
           {normalizedScreenshots.length > 0 && normalizedScreenshots[0].src.endsWith(".gif") && (
             <AppStoreScreenshotCard
               key={normalizedScreenshots[0].src}
@@ -475,6 +570,7 @@ export function AppStoreProjectCard({
               src={video.src}
               poster={video.poster}
               label={video.label}
+              ambient={video.ambient}
               is169={aspectRatio === "16/9"}
               title={title}
               scrollRootRef={scrollContainerRef}
@@ -492,7 +588,7 @@ export function AppStoreProjectCard({
               src={s.src}
               alt={`${title} screenshot ${idx + 1}`}
               is169={aspectRatio === "16/9"}
-              priority={priority && idx === 0 && normalizedVideos.length === 0}
+              priority={priority && idx === 0 && normalizedVideos.length <= 1}
             />
           ))}
         </div>

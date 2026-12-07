@@ -4,8 +4,6 @@ import profiles from "@/content/tailored-profiles.json";
 
 const profile = profiles.vendo;
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: `Alim Khalelov | ${profile.subtitle}`,
   description: profile.summary,

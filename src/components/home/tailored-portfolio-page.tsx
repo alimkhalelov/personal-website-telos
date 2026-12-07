@@ -1,5 +1,3 @@
-import { headers, cookies } from "next/headers";
-import { after } from "next/server";
 import { getSortedArticles } from "@/lib/mdx";
 import { Mail, Phone } from "lucide-react";
 import { FeaturedProjectsStrip } from "@/components/projects/featured-projects-strip";
@@ -8,8 +6,7 @@ import { HomePostsList } from "@/components/home/home-posts-list";
 import { LeftRailSectionIndicator } from "@/components/home/left-rail-section-indicator";
 import { AdminNetworkSection } from "@/components/home/admin-network-section";
 import { CalBookingSection } from "@/components/home/cal-booking-section";
-import { recordClick } from "@/lib/link-tracker";
-import { OWNER_COOKIE, verifyOwnerToken } from "@/lib/admin-auth";
+import { TailoredVisitTracker } from "@/components/home/tailored-visit-tracker";
 
 function TelegramIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -47,9 +44,9 @@ export interface TailoredPortfolioProps {
 }
 
 /**
- * Shared dynamic portfolio layout tailored per outreach target with owner-cookie-aware analytics.
+ * Shared statically-prerendered portfolio layout tailored per outreach target with post-paint client beacon analytics.
  */
-export async function TailoredPortfolioPage({
+export function TailoredPortfolioPage({
   slug,
   trackingTitle,
   subtitle,
@@ -59,44 +56,9 @@ export async function TailoredPortfolioPage({
 }: TailoredPortfolioProps) {
   const articles = getSortedArticles();
 
-  try {
-    const cookieStore = await cookies();
-    const isOwner = verifyOwnerToken(cookieStore.get(OWNER_COOKIE)?.value);
-
-    if (!isOwner) {
-      const headersList = await headers();
-      const ip =
-        headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-        headersList.get("x-real-ip") ||
-        "127.0.0.1";
-      const country = headersList.get("x-vercel-ip-country") || "Unknown";
-      const city = decodeURIComponent(headersList.get("x-vercel-ip-city") || "") || "Unknown";
-      const region = headersList.get("x-vercel-ip-country-region") || "";
-      const referer = headersList.get("referer") || "Direct Email / Outreach";
-      const userAgent = headersList.get("user-agent") || "";
-
-      after(() =>
-        recordClick({
-          slug,
-          targetUrl: `https://alim.dest.page/${slug}`,
-          title: trackingTitle,
-          ip,
-          country,
-          city,
-          region,
-          referer,
-          userAgent,
-        }).catch((err) => {
-          console.error(`[${slug}] recordClick failed:`, err);
-        })
-      );
-    }
-  } catch {
-    // Non-blocking analytics fallback when headers/cookies are unavailable
-  }
-
   return (
     <>
+      <TailoredVisitTracker slug={slug} title={trackingTitle} />
       <OneUiWallpaper />
       <LeftRailSectionIndicator />
       <main className="max-w-4xl mx-auto px-6 py-16 sm:py-28 flex flex-col gap-16 sm:gap-20 w-full relative z-10">
