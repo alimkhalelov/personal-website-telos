@@ -149,7 +149,7 @@ export function TailoredPortfolioPage({
           </p>
         </section>
 
-        <FeaturedProjectsStrip order={projectOrder} />
+        <FeaturedProjectsStrip order={projectOrder} includeSlugs={projectOrder} />
         <HomePostsList initialArticles={articles} />
         <AdminNetworkSection />
         <CalBookingSection />

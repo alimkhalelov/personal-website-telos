@@ -1221,7 +1221,7 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
     badges: ["On-Prem EU Node", "Zero Audio Retention", "FHIR R4", "ISO 20022", "Web Speech Live Mic", "SHA-256 Entity Lock"],
     overview: "Regulated healthcare and BFSI voice workflows break when teams either retain sensitive raw call audio or rely on unverified free-text transcripts. Sovereign Call Audit Canvas pairs a live streaming buffer purge indicator with a structured right-hand entity verification canvas so compliance operators inspect, verify, and cryptographically lock FHIR R4 and ISO 20022 payloads in real time.",
     generativeTheme: "emerald-terminal",
-    isPublic: true,
+    isPublic: false,
     appStoreLayout: true,
     aspectRatio: "16/9",
     screenshots: [

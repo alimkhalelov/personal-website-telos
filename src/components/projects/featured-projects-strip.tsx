@@ -6,12 +6,15 @@ import { AdminDraftsMarqueeGate } from "./admin-private-marquee";
 interface FeaturedProjectsStripProps {
   className?: string;
   order?: string[];
+  includeSlugs?: string[];
 }
 
-export function FeaturedProjectsStrip({ className = "", order }: FeaturedProjectsStripProps) {
+export function FeaturedProjectsStrip({ className = "", order, includeSlugs }: FeaturedProjectsStripProps) {
   const projects = getAllProjects();
 
-  let featuredAppProjects = projects.filter((p) => p.isPublic && p.appStoreLayout);
+  let featuredAppProjects = projects.filter(
+    (p) => (p.isPublic || (includeSlugs && includeSlugs.includes(p.slug))) && p.appStoreLayout
+  );
   if (order && order.length > 0) {
     featuredAppProjects = [...featuredAppProjects].sort((a, b) => {
       const idxA = order.indexOf(a.slug);
