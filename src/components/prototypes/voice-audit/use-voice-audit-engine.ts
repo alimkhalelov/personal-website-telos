@@ -43,6 +43,7 @@ export function useVoiceAuditEngine() {
   const [muted, setMuted] = React.useState(false);
   const [chunks, setChunks] = React.useState<TranscriptChunk[]>([]);
   const [interimText, setInterimText] = React.useState("");
+  const [activeChunkProgress, setActiveChunkProgress] = React.useState(1);
   const [entities, setEntities] = React.useState<Partial<Record<EntityKey, string>>>({});
   const [locked, setLocked] = React.useState<Partial<Record<EntityKey, string>>>({});
   const [purgedBytes, setPurgedBytes] = React.useState(0);
@@ -202,6 +203,7 @@ export function useVoiceAuditEngine() {
       setPurgedBytes(0);
       setCadenceMs(39);
       setCopiedJson(false);
+      setActiveChunkProgress(1);
     },
     [clearTimers, stopActivePlayback, stopMic]
   );
@@ -266,6 +268,7 @@ export function useVoiceAuditEngine() {
 
       if (offsetMs === 0) {
         setChunks((prev) => [...prev, chunk]);
+        setActiveChunkProgress(0);
       }
 
       const graph = ensureAudioGraph();
@@ -306,6 +309,7 @@ export function useVoiceAuditEngine() {
         }
         stopActivePlayback();
         scrubAudioBuffer(decodedBuffer);
+        setActiveChunkProgress(1);
         const alreadyCommitted = committedEntities;
         if (!alreadyCommitted) {
           committedEntities = true;
@@ -352,6 +356,7 @@ export function useVoiceAuditEngine() {
         if (runToken !== runIdRef.current) return;
         const elapsed = offsetMs + (performance.now() - startedPerf);
         currentElapsedMsRef.current = elapsed;
+        setActiveChunkProgress(Math.min(1, elapsed / durationMs));
 
         if (!committedEntities && elapsed >= durationMs * 0.55) {
           committedEntities = true;
@@ -554,6 +559,7 @@ export function useVoiceAuditEngine() {
     muted,
     chunks,
     interimText,
+    activeChunkProgress,
     analyserNodeRef,
     entities,
     locked,

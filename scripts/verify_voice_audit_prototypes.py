@@ -42,35 +42,27 @@ def main() -> None:
             for idx, name in enumerate(["clinical_paper", "sovereign_strip", "split_gate"], start=1):
                 page.goto(f"http://127.0.0.1:3097/prototypes/voice-audit?v={idx}", wait_until="networkidle")
                 page.wait_for_timeout(200)
-                page.get_by_role("button", name="Simulate Stream").click()
                 if idx == 2:
-                    # Verify German phone audio stream + Verify All
-                    page.wait_for_timeout(10800)
+                    # Variant 2 uses Phone Call icon button, EN/DE corner tabs, and vertical phone layout
+                    page.get_by_role("button", name="Start Call").click()
+                    page.wait_for_timeout(12000)
                     assert page.get_by_text("Guten Tag", exact=False).first.is_visible()
-                    page.get_by_role("button", name="Verify All").click()
-                    page.wait_for_timeout(200)
                     page.screenshot(path=str(SCRATCH / f"proto_{idx}_{name}.png"))
-                    # Switch cleanly to English dialogue
-                    page.get_by_role("tab", name="English").click()
+                    # Switch cleanly to EN dialogue in top-right corner
+                    page.get_by_role("tab", name="EN").click()
                     page.wait_for_timeout(150)
-                    page.get_by_role("button", name="Simulate Stream").click()
+                    page.get_by_role("button", name="Start Call").click()
                     page.wait_for_timeout(1400)
                     assert page.get_by_text("Good morning", exact=False).first.is_visible()
-                    # Check FHIR R4 drawer opens & closes cleanly
-                    page.get_by_role("button", name="FHIR R4").click()
-                    page.wait_for_timeout(220)
-                    assert page.get_by_role("heading", name="FHIR R4 Envelope").is_visible()
-                    page.get_by_role("button", name="Close inspector").click()
-                    page.wait_for_timeout(150)
                 else:
+                    page.get_by_role("button", name="Simulate Stream").click()
                     page.wait_for_timeout(1400)
                     page.screenshot(path=str(SCRATCH / f"proto_{idx}_{name}.png"))
-
-                # Test SEPA mode switch & Reset
-                page.get_by_role("tab", name="SEPA Wire Check (BFSI)").click()
-                page.wait_for_timeout(150)
-                page.get_by_role("button", name="Reset").click()
-                page.wait_for_timeout(150)
+                    # Test SEPA mode switch & Reset on Variants 1 and 3
+                    page.get_by_role("tab", name="SEPA Wire Check (BFSI)").click()
+                    page.wait_for_timeout(150)
+                    page.get_by_role("button", name="Reset").click()
+                    page.wait_for_timeout(150)
 
             # Verify keyboard switching (1 -> 2 -> 3) & Replay (R)
             page.keyboard.press("2")
@@ -91,8 +83,8 @@ def main() -> None:
                 overflow = mpage.evaluate("document.documentElement.scrollWidth > window.innerWidth")
                 assert not overflow, f"Mobile horizontal overflow on variant {idx}"
                 if idx == 2:
-                    mpage.get_by_role("button", name="Simulate Stream").click()
-                    mpage.wait_for_timeout(1600)
+                    mpage.get_by_role("button", name="Start Call").click()
+                    mpage.wait_for_timeout(2400)
                     mpage.screenshot(path=str(SCRATCH / "proto_mobile_v2.png"))
 
             assert len(errors) == 0, f"Console/page errors: {errors}"
