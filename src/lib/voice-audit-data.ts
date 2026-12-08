@@ -2,6 +2,14 @@ export type AuditMode = "hospital" | "sepa";
 
 export type EntityKey = "consent" | "medication" | "iban" | "amount" | "bookingSlot";
 
+export type AuditLang = "DE" | "EN";
+
+export interface LangSegmentTiming {
+  lang: AuditLang;
+  startMs: number;
+  endMs: number;
+}
+
 export interface TranscriptChunk {
   id: string;
   atMs: number;
@@ -11,6 +19,9 @@ export interface TranscriptChunk {
   text: string;
   updates: Partial<Record<EntityKey, string>>;
   scrubbedBytes: number;
+  audioUrl?: string;
+  durationMs?: number;
+  langTimeline?: LangSegmentTiming[];
 }
 
 export interface EntityFieldMeta {
@@ -94,6 +105,9 @@ export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
         text: "Guten Tag, Klinikaufnahme. Darf ich Ihre Angaben direkt als strukturiertes Protokoll erfassen? Audio wird nicht gespeichert.",
         updates: {},
         scrubbedBytes: 18432,
+        audioUrl: "/projects/voice-audit/audio/h-1.mp3",
+        durationMs: 8733,
+        langTimeline: [{ lang: "DE", startMs: 0, endMs: 8733 }],
       },
       {
         id: "h-2",
@@ -106,18 +120,27 @@ export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
           consent: "Verbal GDPR Art. 9 Consent Recorded",
         },
         scrubbedBytes: 22144,
+        audioUrl: "/projects/voice-audit/audio/h-2.mp3",
+        durationMs: 5258,
+        langTimeline: [
+          { lang: "DE", startMs: 0, endMs: 1564 },
+          { lang: "EN", startMs: 1704, endMs: 5258 },
+        ],
       },
       {
         id: "h-3",
         atMs: 2550,
         timestamp: "00:08.5",
         speaker: "Patient",
-        lang: "DE/EN",
-        text: "Ich nehme taeglich Metformin 500mg zweimal pro Tag und Lisinopril 10mg am Morgen.",
+        lang: "DE",
+        text: "Ich nehme täglich Metformin 500mg zweimal pro Tag und Lisinopril 10mg am Morgen.",
         updates: {
           medication: "Metformin 500mg BID, Lisinopril 10mg QD",
         },
         scrubbedBytes: 26880,
+        audioUrl: "/projects/voice-audit/audio/h-3.mp3",
+        durationMs: 6969,
+        langTimeline: [{ lang: "DE", startMs: 0, endMs: 6969 }],
       },
       {
         id: "h-4",
@@ -130,6 +153,9 @@ export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
           bookingSlot: "2026-12-09 09:30 CET (Cardiology Ward B)",
         },
         scrubbedBytes: 24576,
+        audioUrl: "/projects/voice-audit/audio/h-4.mp3",
+        durationMs: 9251,
+        langTimeline: [{ lang: "EN", startMs: 0, endMs: 9251 }],
       },
     ],
   },
@@ -145,10 +171,13 @@ export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
         atMs: 450,
         timestamp: "00:01.1",
         speaker: "Treasury Desk",
-        lang: "EN",
-        text: "Frankfurt Wire Desk. Please state authorization for high-value SEPA settlement. Zero voice audio is retained.",
+        lang: "DE",
+        text: "Frankfurt Wire Desk. Bitte bestätigen Sie die Freigabe für diese SEPA-Überweisung. Sprachdaten werden sofort gelöscht.",
         updates: {},
         scrubbedBytes: 17920,
+        audioUrl: "/projects/voice-audit/audio/s-1.mp3",
+        durationMs: 8116,
+        langTimeline: [{ lang: "DE", startMs: 0, endMs: 8116 }],
       },
       {
         id: "s-2",
@@ -161,6 +190,9 @@ export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
           consent: "PSD2 SCA Voice Authorization Confirmed",
         },
         scrubbedBytes: 21504,
+        audioUrl: "/projects/voice-audit/audio/s-2.mp3",
+        durationMs: 6986,
+        langTimeline: [{ lang: "EN", startMs: 0, endMs: 6986 }],
       },
       {
         id: "s-3",
@@ -168,12 +200,18 @@ export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
         timestamp: "00:08.2",
         speaker: "Client",
         lang: "DE/EN",
-        text: "Beneficiary IBAN is DE89 3704 0044 0532 0130 00 for EUR 48,500.00.",
+        text: "Empfänger-IBAN ist DE89 3704 0044 0532 0130 00. Amount is EUR 48,500.00.",
         updates: {
           iban: "DE89 3704 0044 0532 0130 00",
           amount: "EUR 48,500.00",
         },
         scrubbedBytes: 25600,
+        audioUrl: "/projects/voice-audit/audio/s-3.mp3",
+        durationMs: 14788,
+        langTimeline: [
+          { lang: "DE", startMs: 0, endMs: 11417 },
+          { lang: "EN", startMs: 11557, endMs: 14788 },
+        ],
       },
       {
         id: "s-4",
@@ -186,6 +224,9 @@ export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
           bookingSlot: "2026-12-07 14:15 CET (SEPA T+0 Batch)",
         },
         scrubbedBytes: 23040,
+        audioUrl: "/projects/voice-audit/audio/s-4.mp3",
+        durationMs: 10370,
+        langTimeline: [{ lang: "EN", startMs: 0, endMs: 10370 }],
       },
     ],
   },

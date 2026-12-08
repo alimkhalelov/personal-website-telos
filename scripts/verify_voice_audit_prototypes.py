@@ -43,10 +43,29 @@ def main() -> None:
                 page.goto(f"http://127.0.0.1:3097/prototypes/voice-audit?v={idx}", wait_until="networkidle")
                 page.wait_for_timeout(200)
                 page.get_by_role("button", name="Simulate Stream").click()
-                page.wait_for_timeout(4200)
-                page.get_by_role("button", name="Verify All").click()
-                page.wait_for_timeout(250)
-                page.screenshot(path=str(SCRATCH / f"proto_{idx}_{name}.png"))
+                if idx == 2:
+                    # Verify spectrogram sits strictly ABOVE the spawning transcript block
+                    page.wait_for_timeout(1600)
+                    canvas_box = page.locator("canvas").first.bounding_box()
+                    transcript_box = page.get_by_text("Guten Tag", exact=False).first.bounding_box()
+                    assert canvas_box and transcript_box, "Expected spectrogram canvas and spawned German transcript"
+                    assert canvas_box["y"] + canvas_box["height"] <= transcript_box["y"] + 4, (
+                        f"Spectrogram ({canvas_box}) must sit ABOVE spawned transcript ({transcript_box})"
+                    )
+                    # Wait into chunk 2 (DE -> EN transition) so Verify All unlocks cleanly
+                    page.wait_for_timeout(11200)
+                    page.get_by_role("button", name="Verify All").click()
+                    page.wait_for_timeout(250)
+                    page.screenshot(path=str(SCRATCH / f"proto_{idx}_{name}.png"))
+                    # Check FHIR R4 drawer opens & closes cleanly
+                    page.get_by_role("button", name="FHIR R4").click()
+                    page.wait_for_timeout(220)
+                    assert page.get_by_role("heading", name="FHIR R4 Envelope").is_visible()
+                    page.get_by_role("button", name="Close inspector").click()
+                    page.wait_for_timeout(150)
+                else:
+                    page.wait_for_timeout(1400)
+                    page.screenshot(path=str(SCRATCH / f"proto_{idx}_{name}.png"))
 
                 # Test SEPA mode switch & Reset
                 page.get_by_role("tab", name="SEPA Wire Check (BFSI)").click()
