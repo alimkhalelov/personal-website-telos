@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
-import { AUDIT_MODES, AuditMode, ENTITY_SCHEMA } from "@/lib/voice-audit-data";
+import { AUDIT_MODES, AuditMode, DialogueLanguage, ENTITY_SCHEMA } from "@/lib/voice-audit-data";
 import { useVoiceAuditEngine } from "@/components/prototypes/voice-audit/use-voice-audit-engine";
 import { FftSpectrogram } from "@/components/prototypes/voice-audit/fft-spectrogram";
 
@@ -20,25 +20,7 @@ export function VariantSovereignStrip() {
           : "Simulate Stream";
 
   const activeChunk = engine.chunks[engine.chunks.length - 1];
-  const priorChunksDescending = React.useMemo(
-    () => engine.chunks.slice(0, -1).reverse(),
-    [engine.chunks]
-  );
-
-  const visibleActiveText = React.useMemo(() => {
-    if (!activeChunk) return "";
-    if (engine.streamState !== "streaming" || engine.activeChunkProgress >= 0.98) {
-      return activeChunk.text;
-    }
-    const words = activeChunk.text.split(/\s+/);
-    const count = Math.max(1, Math.ceil(words.length * Math.min(1, engine.activeChunkProgress * 1.08)));
-    return words.slice(0, count).join(" ");
-  }, [activeChunk, engine.activeChunkProgress, engine.streamState]);
-
-  const activeChannelTone =
-    (engine.activeLang || (activeChunk?.lang === "EN" ? "EN" : "DE")) === "EN"
-      ? "text-sky-400"
-      : "text-emerald-400";
+  const priorChunks = engine.chunks.slice(0, -1);
 
   return (
     <div className="min-h-screen bg-[#000000] text-[#ffffff] px-5 py-8 sm:px-10 sm:py-12 pb-28">
@@ -49,23 +31,47 @@ export function VariantSovereignStrip() {
               Sovereign Call Audit
             </h1>
 
-            <div role="tablist" aria-label="Audit Domain" className="flex flex-wrap gap-2">
-              {(["hospital", "sepa"] as AuditMode[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="tab"
-                  aria-selected={engine.mode === m}
-                  onClick={() => engine.resetAll(m)}
-                  className={`min-h-[44px] px-4 rounded-xl text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
-                    engine.mode === m
-                      ? "bg-[#1a1f28] text-white"
-                      : "bg-transparent text-white/65 hover:text-white"
-                  }`}
-                >
-                  {AUDIT_MODES[m].tabLabel}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-4">
+              <div role="tablist" aria-label="Dialogue Language" className="flex gap-2">
+                {([
+                  { id: "de", label: "German" },
+                  { id: "en", label: "English" },
+                ] as { id: DialogueLanguage; label: string }[]).map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={engine.language === l.id}
+                    onClick={() => engine.switchLanguage(l.id)}
+                    className={`min-h-[44px] px-4 rounded-xl text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
+                      engine.language === l.id
+                        ? "bg-[#1a1f28] text-white"
+                        : "bg-transparent text-white/65 hover:text-white"
+                    }`}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+
+              <div role="tablist" aria-label="Audit Domain" className="flex flex-wrap gap-2">
+                {(["hospital", "sepa"] as AuditMode[]).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="tab"
+                    aria-selected={engine.mode === m}
+                    onClick={() => engine.resetAll(m)}
+                    className={`min-h-[44px] px-4 rounded-xl text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
+                      engine.mode === m
+                        ? "bg-[#1a1f28] text-white"
+                        : "bg-transparent text-white/65 hover:text-white"
+                    }`}
+                  >
+                    {AUDIT_MODES[m].tabLabel}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -90,15 +96,8 @@ export function VariantSovereignStrip() {
             </button>
             <button
               type="button"
-              onClick={() => engine.switchMicLang(engine.micLang === "DE" ? "EN" : "DE")}
-              className="min-h-[44px] px-4 rounded-xl bg-[#12151b] hover:bg-[#1a1f28] text-white/85 text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {engine.micLang === "DE" ? "Mic: German" : "Mic: English"}
-            </button>
-            <button
-              type="button"
               onClick={engine.toggleMute}
-              className="min-h-[44px] px-4 rounded-xl bg-[#12151b] hover:bg-[#1a1f28] text-white/85 text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="min-h-[44px] px-5 rounded-xl bg-[#12151b] hover:bg-[#1a1f28] text-white/85 text-base font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {engine.muted ? "Voice: Muted" : "Voice: On"}
             </button>
@@ -140,15 +139,40 @@ export function VariantSovereignStrip() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <section className="lg:col-span-7 flex flex-col gap-8 min-w-0">
+            <div className="min-h-[220px] flex flex-col justify-end gap-5">
+              {priorChunks.map((c) => (
+                <p key={c.id} className="text-base text-white/60 leading-relaxed">
+                  {c.speaker}: {c.text}
+                </p>
+              ))}
+
+              {activeChunk ? (
+                <div className="flex flex-col gap-2">
+                  <span className="text-sm text-emerald-400 tabular-nums">
+                    {activeChunk.speaker} ({activeChunk.lang}) {activeChunk.timestamp}
+                  </span>
+                  <p className="text-2xl sm:text-3xl font-medium leading-snug text-white text-pretty">
+                    {activeChunk.text}
+                  </p>
+                </div>
+              ) : !engine.interimText ? (
+                <p className="text-2xl sm:text-3xl font-medium leading-snug text-white/60">
+                  Start stream to audit spoken compliance signals with zero stored audio
+                </p>
+              ) : null}
+
+              {engine.interimText && (
+                <p className="text-2xl font-medium text-sky-300">{engine.interimText}</p>
+              )}
+            </div>
+
             <div className="flex flex-col gap-3">
               <FftSpectrogram
-                bilingual
                 isLive={engine.isLive}
                 chunkCount={engine.chunks.length}
-                activeLang={engine.activeLang}
                 analyserRef={engine.analyserNodeRef}
                 baseColor="#000000"
-                heightClass="h-44"
+                heightClass="h-28"
               />
               <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-white/75 tabular-nums">
                 <span className="text-emerald-400">Raw Audio Purged -&gt; Signed Schema Kept</span>
@@ -156,43 +180,6 @@ export function VariantSovereignStrip() {
                   {(engine.purgedBytes / 1024).toFixed(1)} KB scrubbed | 0 B retained
                 </span>
               </div>
-            </div>
-
-            <div className="min-h-[220px] flex flex-col justify-start gap-6">
-              {engine.interimText && (
-                <div className="voice-audit-spawn flex flex-col gap-1.5">
-                  <span className="text-sm text-sky-400 tabular-nums">
-                    Live Mic ({engine.micLang})
-                  </span>
-                  <p className="text-2xl sm:text-3xl font-medium leading-snug text-sky-300 text-pretty">
-                    {engine.interimText}
-                  </p>
-                </div>
-              )}
-
-              {activeChunk ? (
-                <div key={activeChunk.id} className="voice-audit-spawn flex flex-col gap-2">
-                  <span className={`text-sm tabular-nums ${activeChannelTone}`}>
-                    {activeChunk.speaker} ({engine.activeLang || activeChunk.lang}) {activeChunk.timestamp}
-                  </span>
-                  <p className="text-2xl sm:text-3xl font-medium leading-snug text-white text-pretty">
-                    {visibleActiveText}
-                  </p>
-                </div>
-              ) : !engine.interimText ? (
-                <p className="text-2xl sm:text-3xl font-medium leading-snug text-white/45 text-pretty">
-                  Start stream to hear real bilingual voice and watch speech spawn below
-                </p>
-              ) : null}
-
-              {priorChunksDescending.map((c) => (
-                <div key={c.id} className="voice-audit-spawn flex flex-col gap-1">
-                  <span className="text-sm text-white/60 tabular-nums">
-                    {c.speaker} ({c.lang}) {c.timestamp}
-                  </span>
-                  <p className="text-base text-white/70 leading-relaxed">{c.text}</p>
-                </div>
-              ))}
             </div>
           </section>
 

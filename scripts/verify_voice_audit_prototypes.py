@@ -44,19 +44,18 @@ def main() -> None:
                 page.wait_for_timeout(200)
                 page.get_by_role("button", name="Simulate Stream").click()
                 if idx == 2:
-                    # Verify spectrogram sits strictly ABOVE the spawning transcript block
-                    page.wait_for_timeout(1600)
-                    canvas_box = page.locator("canvas").first.bounding_box()
-                    transcript_box = page.get_by_text("Guten Tag", exact=False).first.bounding_box()
-                    assert canvas_box and transcript_box, "Expected spectrogram canvas and spawned German transcript"
-                    assert canvas_box["y"] + canvas_box["height"] <= transcript_box["y"] + 4, (
-                        f"Spectrogram ({canvas_box}) must sit ABOVE spawned transcript ({transcript_box})"
-                    )
-                    # Wait into chunk 2 (DE -> EN transition) so Verify All unlocks cleanly
-                    page.wait_for_timeout(11200)
+                    # Verify German phone audio stream + Verify All
+                    page.wait_for_timeout(10800)
+                    assert page.get_by_text("Guten Tag", exact=False).first.is_visible()
                     page.get_by_role("button", name="Verify All").click()
-                    page.wait_for_timeout(250)
+                    page.wait_for_timeout(200)
                     page.screenshot(path=str(SCRATCH / f"proto_{idx}_{name}.png"))
+                    # Switch cleanly to English dialogue
+                    page.get_by_role("tab", name="English").click()
+                    page.wait_for_timeout(150)
+                    page.get_by_role("button", name="Simulate Stream").click()
+                    page.wait_for_timeout(1400)
+                    assert page.get_by_text("Good morning", exact=False).first.is_visible()
                     # Check FHIR R4 drawer opens & closes cleanly
                     page.get_by_role("button", name="FHIR R4").click()
                     page.wait_for_timeout(220)

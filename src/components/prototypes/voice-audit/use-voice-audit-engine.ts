@@ -3,11 +3,11 @@
 import * as React from "react";
 import {
   AUDIT_MODES,
-  AuditLang,
   AuditMode,
   buildComplianceEnvelope,
   computeSha256Hex,
   copyTextWithFallback,
+  DialogueLanguage,
   downloadJsonFile,
   EntityKey,
   extractEntitiesFromSpeech,
@@ -25,18 +25,6 @@ type SpeechRecognitionCtor = new () => {
   stop: () => void;
 };
 
-function resolveLangAtTime(chunk: TranscriptChunk, elapsedMs: number): AuditLang {
-  if (chunk.langTimeline && chunk.langTimeline.length > 0) {
-    for (const seg of chunk.langTimeline) {
-      if (elapsedMs >= seg.startMs && elapsedMs <= seg.endMs) {
-        return seg.lang;
-      }
-    }
-    return chunk.langTimeline[chunk.langTimeline.length - 1].lang;
-  }
-  return chunk.lang.startsWith("DE") ? "DE" : "EN";
-}
-
 function scrubAudioBuffer(buffer: AudioBuffer | null) {
   if (!buffer) return;
   try {
@@ -48,15 +36,13 @@ function scrubAudioBuffer(buffer: AudioBuffer | null) {
 
 export function useVoiceAuditEngine() {
   const [mode, setMode] = React.useState<AuditMode>("hospital");
+  const [language, setLanguage] = React.useState<DialogueLanguage>("de");
   const [streamState, setStreamState] = React.useState<"idle" | "streaming" | "paused" | "complete">("idle");
   const [micActive, setMicActive] = React.useState(false);
-  const [micLang, setMicLang] = React.useState<AuditLang>("DE");
   const [micError, setMicError] = React.useState<string | null>(null);
   const [muted, setMuted] = React.useState(false);
   const [chunks, setChunks] = React.useState<TranscriptChunk[]>([]);
   const [interimText, setInterimText] = React.useState("");
-  const [activeLang, setActiveLang] = React.useState<AuditLang | null>(null);
-  const [activeChunkProgress, setActiveChunkProgress] = React.useState(1);
   const [entities, setEntities] = React.useState<Partial<Record<EntityKey, string>>>({});
   const [locked, setLocked] = React.useState<Partial<Record<EntityKey, string>>>({});
   const [purgedBytes, setPurgedBytes] = React.useState(0);
@@ -77,14 +63,17 @@ export function useVoiceAuditEngine() {
   const activeBufferRef = React.useRef<AudioBuffer | null>(null);
   const micStreamRef = React.useRef<MediaStream | null>(null);
   const micSourceRef = React.useRef<MediaStreamAudioSourceNode | null>(null);
+  const phoneFilterOutRef = React.useRef<BiquadFilterNode | null>(null);
 
   const pausedChunkIdxRef = React.useRef(0);
   const pausedOffsetMsRef = React.useRef(0);
   const currentChunkIdxRef = React.useRef(0);
   const currentElapsedMsRef = React.useRef(0);
   const modeRef = React.useRef<AuditMode>(mode);
+  const langRef = React.useRef<DialogueLanguage>(language);
   const mutedRef = React.useRef(muted);
   modeRef.current = mode;
+  langRef.current = language;
   mutedRef.current = muted;
 
   const clearTimers = React.useCallback(() => {
@@ -100,6 +89,7 @@ export function useVoiceAuditEngine() {
     ctx: AudioContext;
     analyser: AnalyserNode;
     gain: GainNode;
+    phoneIn: BiquadFilterNode;
   } | null => {
     if (typeof window === "undefined") return null;
     const AudioCtxCtor =
@@ -108,14 +98,27 @@ export function useVoiceAuditEngine() {
 
     if (!audioCtxRef.current || audioCtxRef.current.state === "closed") {
       const ctx = new AudioCtxCtor();
+      // Live narrowband telephony BiquadFilter chain (320Hz - 3200Hz)
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 320;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 3200;
+
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 512;
       analyser.smoothingTimeConstant = 0.72;
       const gain = ctx.createGain();
       gain.gain.value = mutedRef.current ? 0 : 1;
+
+      hp.connect(lp);
+      lp.connect(analyser);
       analyser.connect(gain);
       gain.connect(ctx.destination);
+
       audioCtxRef.current = ctx;
+      phoneFilterOutRef.current = hp;
       analyserNodeRef.current = analyser;
       gainNodeRef.current = gain;
     }
@@ -131,6 +134,7 @@ export function useVoiceAuditEngine() {
       ctx: audioCtxRef.current,
       analyser: analyserNodeRef.current!,
       gain: gainNodeRef.current!,
+      phoneIn: phoneFilterOutRef.current!,
     };
   }, []);
 
@@ -176,20 +180,16 @@ export function useVoiceAuditEngine() {
     seenMicIndicesRef.current.clear();
     setMicActive(false);
     setInterimText("");
-    setActiveLang(null);
   }, []);
 
   const resetAll = React.useCallback(
-    (nextMode?: AuditMode) => {
+    (nextMode?: AuditMode, nextLang?: DialogueLanguage) => {
       runIdRef.current += 1;
       clearTimers();
       stopActivePlayback();
       stopMic();
-      const targetMode = nextMode || modeRef.current;
-      if (nextMode) {
-        setMode(nextMode);
-        setMicLang(nextMode === "hospital" ? "DE" : "EN");
-      }
+      if (nextMode) setMode(nextMode);
+      if (nextLang) setLanguage(nextLang);
       pausedChunkIdxRef.current = 0;
       pausedOffsetMsRef.current = 0;
       currentChunkIdxRef.current = 0;
@@ -202,13 +202,16 @@ export function useVoiceAuditEngine() {
       setPurgedBytes(0);
       setCadenceMs(39);
       setCopiedJson(false);
-      setActiveLang(null);
-      setActiveChunkProgress(1);
-      if (targetMode && !nextMode) {
-        setMicLang(targetMode === "hospital" ? "DE" : "EN");
-      }
     },
     [clearTimers, stopActivePlayback, stopMic]
+  );
+
+  const switchLanguage = React.useCallback(
+    (nextLang: DialogueLanguage) => {
+      if (nextLang === langRef.current) return;
+      resetAll(undefined, nextLang);
+    },
+    [resetAll]
   );
 
   React.useEffect(
@@ -251,12 +254,10 @@ export function useVoiceAuditEngine() {
   const runChunkAt = React.useCallback(
     async (chunkIdx: number, offsetMs: number, runToken: number) => {
       if (runToken !== runIdRef.current) return;
-      const preset = AUDIT_MODES[modeRef.current].chunks;
+      const preset = AUDIT_MODES[modeRef.current].chunksByLang[langRef.current];
       const chunk = preset[chunkIdx];
       if (!chunk) {
         setStreamState("complete");
-        setActiveLang(null);
-        setActiveChunkProgress(1);
         return;
       }
 
@@ -265,10 +266,7 @@ export function useVoiceAuditEngine() {
 
       if (offsetMs === 0) {
         setChunks((prev) => [...prev, chunk]);
-        setActiveChunkProgress(0);
       }
-
-      setActiveLang(resolveLangAtTime(chunk, offsetMs));
 
       const graph = ensureAudioGraph();
       let decodedBuffer: AudioBuffer | null = null;
@@ -296,7 +294,7 @@ export function useVoiceAuditEngine() {
       );
       const remainingMs = Math.max(80, durationMs - offsetMs);
       const startedPerf = performance.now();
-      let committedEntities = offsetMs >= durationMs * 0.58;
+      let committedEntities = offsetMs >= durationMs * 0.55;
       let finishedChunk = false;
 
       const completeChunk = () => {
@@ -308,7 +306,6 @@ export function useVoiceAuditEngine() {
         }
         stopActivePlayback();
         scrubAudioBuffer(decodedBuffer);
-        setActiveChunkProgress(1);
         const alreadyCommitted = committedEntities;
         if (!alreadyCommitted) {
           committedEntities = true;
@@ -319,13 +316,11 @@ export function useVoiceAuditEngine() {
         );
 
         if (chunkIdx + 1 < preset.length) {
-          setActiveLang(null);
           const nextTimer = window.setTimeout(() => {
             runChunkAt(chunkIdx + 1, 0, runToken);
           }, 260);
           timersRef.current.push(nextTimer);
         } else {
-          setActiveLang(null);
           setStreamState("complete");
         }
       };
@@ -335,13 +330,12 @@ export function useVoiceAuditEngine() {
           if (graph.ctx.state === "suspended") {
             await graph.ctx.resume().catch(() => {});
           }
-          // Ensure playback routes through destination when streaming MP3s
           try {
             graph.analyser.connect(graph.gain);
           } catch {}
           const source = graph.ctx.createBufferSource();
           source.buffer = decodedBuffer;
-          source.connect(graph.analyser);
+          source.connect(graph.phoneIn);
           activeBufferRef.current = decodedBuffer;
           activeSourceRef.current = source;
           source.onended = () => {
@@ -358,11 +352,8 @@ export function useVoiceAuditEngine() {
         if (runToken !== runIdRef.current) return;
         const elapsed = offsetMs + (performance.now() - startedPerf);
         currentElapsedMsRef.current = elapsed;
-        const progress = Math.min(1, elapsed / durationMs);
-        setActiveChunkProgress(progress);
-        setActiveLang(resolveLangAtTime(chunk, elapsed));
 
-        if (!committedEntities && elapsed >= durationMs * 0.58) {
+        if (!committedEntities && elapsed >= durationMs * 0.55) {
           committedEntities = true;
           setEntities((prev) => ({ ...prev, ...chunk.updates }));
         }
@@ -408,105 +399,13 @@ export function useVoiceAuditEngine() {
       pausedOffsetMsRef.current = currentElapsedMsRef.current;
       clearTimers();
       stopActivePlayback();
-      setActiveLang(null);
       setStreamState("paused");
       return;
     }
     startSimulatedStream();
   }, [clearTimers, startSimulatedStream, stopActivePlayback, streamState]);
 
-  const startLiveMicSession = React.useCallback(
-    async (targetLang: AuditLang) => {
-      const win = window as unknown as {
-        SpeechRecognition?: SpeechRecognitionCtor;
-        webkitSpeechRecognition?: SpeechRecognitionCtor;
-      };
-      const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        setMicError("Web Speech API unavailable here, switch to Simulate Stream");
-        return;
-      }
-
-      try {
-        const graph = ensureAudioGraph();
-        if (navigator.mediaDevices?.getUserMedia && graph) {
-          const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          micStreamRef.current = mediaStream;
-          // Disconnect gain from analyser so microphone does not echo back to speakers
-          try {
-            graph.analyser.disconnect(graph.gain);
-          } catch {}
-          const micSource = graph.ctx.createMediaStreamSource(mediaStream);
-          micSource.connect(graph.analyser);
-          micSourceRef.current = micSource;
-        }
-      } catch {
-        // Proceed with Web Speech if audio device permission differs
-      }
-
-      try {
-        const rec = new SpeechRec();
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.lang = targetLang === "DE" ? "de-DE" : "en-US";
-        rec.onresult = (event) => {
-          let interim = "";
-          const startIdx = typeof event.resultIndex === "number" ? event.resultIndex : 0;
-          for (let i = startIdx; i < event.results.length; i += 1) {
-            const item = event.results[i];
-            const text = item[0]?.transcript?.trim() || "";
-            if (!text) continue;
-            if (item.isFinal) {
-              if (seenMicIndicesRef.current.has(i)) continue;
-              seenMicIndicesRef.current.add(i);
-              const extracted = extractEntitiesFromSpeech(text);
-              const scrubbedBytes = text.length * 512;
-              setChunks((prev) => [
-                ...prev,
-                {
-                  id: `mic-${Date.now()}-${i}`,
-                  atMs: Date.now(),
-                  timestamp: new Date().toISOString().slice(11, 19),
-                  speaker: "Live Mic",
-                  lang: targetLang,
-                  text,
-                  updates: extracted,
-                  scrubbedBytes,
-                },
-              ]);
-              setActiveChunkProgress(1);
-              setPurgedBytes((prev) => prev + scrubbedBytes);
-              setEntities((prev) => ({ ...prev, ...extracted }));
-            } else {
-              interim += `${text} `;
-            }
-          }
-          setInterimText(interim.trim());
-        };
-        rec.onerror = (ev) => {
-          setMicError(`Microphone blocked (${ev.error}), use Simulate Stream`);
-          stopMic();
-        };
-        rec.onend = () => {
-          seenMicIndicesRef.current.clear();
-          setMicActive(false);
-          setInterimText("");
-          setActiveLang(null);
-        };
-        seenMicIndicesRef.current.clear();
-        recognitionRef.current = rec;
-        rec.start();
-        setMicActive(true);
-        setActiveLang(targetLang);
-      } catch {
-        setMicError("Could not open microphone, use Simulate Stream");
-        stopMic();
-      }
-    },
-    [ensureAudioGraph, stopMic]
-  );
-
-  const toggleLiveMic = React.useCallback(() => {
+  const toggleLiveMic = React.useCallback(async () => {
     if (micActive) {
       stopMic();
       return;
@@ -516,21 +415,87 @@ export function useVoiceAuditEngine() {
     stopActivePlayback();
     setStreamState("idle");
     setMicError(null);
-    startLiveMicSession(micLang);
-  }, [clearTimers, micActive, micLang, startLiveMicSession, stopActivePlayback, stopMic]);
 
-  const switchMicLang = React.useCallback(
-    (nextLang: AuditLang) => {
-      setMicLang(nextLang);
-      if (micActive) {
-        stopMic();
-        window.setTimeout(() => {
-          startLiveMicSession(nextLang);
-        }, 60);
+    const win = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setMicError("Web Speech API unavailable here, switch to Simulate Stream");
+      return;
+    }
+
+    try {
+      const graph = ensureAudioGraph();
+      if (navigator.mediaDevices?.getUserMedia && graph) {
+        const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micStreamRef.current = mediaStream;
+        try {
+          graph.analyser.disconnect(graph.gain);
+        } catch {}
+        const micSource = graph.ctx.createMediaStreamSource(mediaStream);
+        micSource.connect(graph.phoneIn);
+        micSourceRef.current = micSource;
       }
-    },
-    [micActive, startLiveMicSession, stopMic]
-  );
+    } catch {}
+
+    try {
+      const rec = new SpeechRec();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = langRef.current === "de" ? "de-DE" : "en-US";
+      rec.onresult = (event) => {
+        let interim = "";
+        const startIdx = typeof event.resultIndex === "number" ? event.resultIndex : 0;
+        for (let i = startIdx; i < event.results.length; i += 1) {
+          const item = event.results[i];
+          const text = item[0]?.transcript?.trim() || "";
+          if (!text) continue;
+          if (item.isFinal) {
+            if (seenMicIndicesRef.current.has(i)) continue;
+            seenMicIndicesRef.current.add(i);
+            const extracted = extractEntitiesFromSpeech(text);
+            const scrubbedBytes = text.length * 512;
+            setChunks((prev) => [
+              ...prev,
+              {
+                id: `mic-${Date.now()}-${i}`,
+                atMs: Date.now(),
+                timestamp: new Date().toISOString().slice(11, 19),
+                speaker: "Live Mic",
+                lang: langRef.current.toUpperCase(),
+                text,
+                updates: extracted,
+                scrubbedBytes,
+              },
+            ]);
+            setPurgedBytes((prev) => prev + scrubbedBytes);
+            setEntities((prev) => ({ ...prev, ...extracted }));
+          } else {
+            interim += `${text} `;
+          }
+        }
+        setInterimText(interim.trim());
+      };
+      rec.onerror = (ev) => {
+        setMicError(`Microphone blocked (${ev.error}), use Simulate Stream`);
+        stopMic();
+      };
+      rec.onend = () => {
+        seenMicIndicesRef.current.clear();
+        setMicActive(false);
+        setInterimText("");
+      };
+      seenMicIndicesRef.current.clear();
+      recognitionRef.current = rec;
+      rec.start();
+      setMicActive(true);
+    } catch {
+      setMicError("Could not open microphone, use Simulate Stream");
+      stopMic();
+    }
+  }, [clearTimers, ensureAudioGraph, micActive, stopActivePlayback, stopMic]);
 
   const toggleLockField = React.useCallback(
     (key: EntityKey) => {
@@ -580,17 +545,15 @@ export function useVoiceAuditEngine() {
 
   return {
     mode,
+    language,
     modeConfig: AUDIT_MODES[mode],
     streamState,
     isLive,
     micActive,
-    micLang,
     micError,
     muted,
     chunks,
     interimText,
-    activeLang,
-    activeChunkProgress,
     analyserNodeRef,
     entities,
     locked,
@@ -600,10 +563,10 @@ export function useVoiceAuditEngine() {
     complianceJson,
     copiedJson,
     resetAll,
+    switchLanguage,
     startSimulatedStream,
     toggleStream,
     toggleLiveMic,
-    switchMicLang,
     toggleMute,
     toggleLockField,
     lockAllExtracted,

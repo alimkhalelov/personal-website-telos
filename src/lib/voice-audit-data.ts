@@ -1,14 +1,7 @@
 export type AuditMode = "hospital" | "sepa";
+export type DialogueLanguage = "de" | "en";
 
 export type EntityKey = "consent" | "medication" | "iban" | "amount" | "bookingSlot";
-
-export type AuditLang = "DE" | "EN";
-
-export interface LangSegmentTiming {
-  lang: AuditLang;
-  startMs: number;
-  endMs: number;
-}
 
 export interface TranscriptChunk {
   id: string;
@@ -21,7 +14,6 @@ export interface TranscriptChunk {
   scrubbedBytes: number;
   audioUrl?: string;
   durationMs?: number;
-  langTimeline?: LangSegmentTiming[];
 }
 
 export interface EntityFieldMeta {
@@ -38,6 +30,7 @@ export interface AuditModeConfig {
   standard: "FHIR R4" | "ISO 20022";
   nodeRegion: string;
   chunks: TranscriptChunk[];
+  chunksByLang: Record<DialogueLanguage, TranscriptChunk[]>;
 }
 
 export const ENTITY_SCHEMA: EntityFieldMeta[] = [
@@ -88,76 +81,248 @@ export const ENTITY_SCHEMA: EntityFieldMeta[] = [
   },
 ];
 
+const HOSPITAL_DE_CHUNKS: TranscriptChunk[] = [
+  {
+    id: "h-de-1",
+    atMs: 450,
+    timestamp: "00:01.2",
+    speaker: "Intake Agent",
+    lang: "DE",
+    text: "Guten Tag, Klinikaufnahme. Darf ich Ihre Angaben direkt als strukturiertes Protokoll erfassen? Audio wird nicht gespeichert.",
+    updates: {},
+    scrubbedBytes: 18432,
+    audioUrl: "/projects/voice-audit/audio/de/h-1.mp3",
+    durationMs: 8557,
+  },
+  {
+    id: "h-de-2",
+    atMs: 1450,
+    timestamp: "00:04.8",
+    speaker: "Patient",
+    lang: "DE",
+    text: "Ja, einverstanden. Ich stimme der strukturierten Aufnahme ausdrücklich zu.",
+    updates: {
+      consent: "Mündliche Einwilligung nach DSGVO Art. 9",
+    },
+    scrubbedBytes: 22144,
+    audioUrl: "/projects/voice-audit/audio/de/h-2.mp3",
+    durationMs: 5038,
+  },
+  {
+    id: "h-de-3",
+    atMs: 2550,
+    timestamp: "00:08.5",
+    speaker: "Patient",
+    lang: "DE",
+    text: "Ich nehme täglich Metformin 500mg zweimal pro Tag und Lisinopril 10mg am Morgen.",
+    updates: {
+      medication: "Metformin 500mg BID, Lisinopril 10mg QD",
+    },
+    scrubbedBytes: 26880,
+    audioUrl: "/projects/voice-audit/audio/de/h-3.mp3",
+    durationMs: 7024,
+  },
+  {
+    id: "h-de-4",
+    atMs: 3650,
+    timestamp: "00:12.3",
+    speaker: "Intake Agent",
+    lang: "DE",
+    text: "Bestätigt. Aufnahme Kardiologie Station B für 2026-12-09 um 09:30 Uhr gebucht. Audiodaten gelöscht.",
+    updates: {
+      bookingSlot: "2026-12-09 09:30 CET (Kardiologie Station B)",
+    },
+    scrubbedBytes: 24576,
+    audioUrl: "/projects/voice-audit/audio/de/h-4.mp3",
+    durationMs: 8711,
+  },
+];
+
+const HOSPITAL_EN_CHUNKS: TranscriptChunk[] = [
+  {
+    id: "h-en-1",
+    atMs: 450,
+    timestamp: "00:01.2",
+    speaker: "Intake Agent",
+    lang: "EN",
+    text: "Good morning, clinical intake desk. May I capture your intake as a structured record with zero audio stored?",
+    updates: {},
+    scrubbedBytes: 18432,
+    audioUrl: "/projects/voice-audit/audio/en/h-1.mp3",
+    durationMs: 7557,
+  },
+  {
+    id: "h-en-2",
+    atMs: 1450,
+    timestamp: "00:04.8",
+    speaker: "Patient",
+    lang: "EN",
+    text: "Yes, agreed. Verbal consent confirmed for structured clinical intake.",
+    updates: {
+      consent: "Verbal GDPR Art. 9 Consent Recorded",
+    },
+    scrubbedBytes: 22144,
+    audioUrl: "/projects/voice-audit/audio/en/h-2.mp3",
+    durationMs: 5346,
+  },
+  {
+    id: "h-en-3",
+    atMs: 2550,
+    timestamp: "00:08.5",
+    speaker: "Patient",
+    lang: "EN",
+    text: "I take Metformin 500mg twice daily and Lisinopril 10mg every morning.",
+    updates: {
+      medication: "Metformin 500mg BID, Lisinopril 10mg QD",
+    },
+    scrubbedBytes: 26880,
+    audioUrl: "/projects/voice-audit/audio/en/h-3.mp3",
+    durationMs: 6026,
+  },
+  {
+    id: "h-en-4",
+    atMs: 3650,
+    timestamp: "00:12.3",
+    speaker: "Intake Agent",
+    lang: "EN",
+    text: "Confirmed. Cardiology Ward B intake booked for 2026-12-09 at 09:30 CET. Raw audio purged.",
+    updates: {
+      bookingSlot: "2026-12-09 09:30 CET (Cardiology Ward B)",
+    },
+    scrubbedBytes: 24576,
+    audioUrl: "/projects/voice-audit/audio/en/h-4.mp3",
+    durationMs: 8559,
+  },
+];
+
+const SEPA_DE_CHUNKS: TranscriptChunk[] = [
+  {
+    id: "s-de-1",
+    atMs: 450,
+    timestamp: "00:01.1",
+    speaker: "Treasury Desk",
+    lang: "DE",
+    text: "Frankfurt Wire Desk. Bitte bestätigen Sie die Freigabe für diese SEPA-Überweisung. Sprachdaten werden sofort gelöscht.",
+    updates: {},
+    scrubbedBytes: 17920,
+    audioUrl: "/projects/voice-audit/audio/de/s-1.mp3",
+    durationMs: 7665,
+  },
+  {
+    id: "s-de-2",
+    atMs: 1450,
+    timestamp: "00:04.5",
+    speaker: "Client",
+    lang: "DE",
+    text: "Bestätigt. Ich gebe diese SEPA-Überweisung nach PSD2-Authentifizierung frei.",
+    updates: {
+      consent: "PSD2-Sprachfreigabe bestätigt",
+    },
+    scrubbedBytes: 21504,
+    audioUrl: "/projects/voice-audit/audio/de/s-2.mp3",
+    durationMs: 5921,
+  },
+  {
+    id: "s-de-3",
+    atMs: 2550,
+    timestamp: "00:08.2",
+    speaker: "Client",
+    lang: "DE",
+    text: "Empfänger-IBAN ist DE89 3704 0044 0532 0130 00 über EUR 48,500.00.",
+    updates: {
+      iban: "DE89 3704 0044 0532 0130 00",
+      amount: "EUR 48,500.00",
+    },
+    scrubbedBytes: 25600,
+    audioUrl: "/projects/voice-audit/audio/de/s-3.mp3",
+    durationMs: 14038,
+  },
+  {
+    id: "s-de-4",
+    atMs: 3650,
+    timestamp: "00:11.9",
+    speaker: "Treasury Desk",
+    lang: "DE",
+    text: "Abwicklung für 2026-12-07 14:15 CET Clearing-Fenster gesperrt. Rohaudio verworfen.",
+    updates: {
+      bookingSlot: "2026-12-07 14:15 CET (SEPA T+0 Clearing)",
+    },
+    scrubbedBytes: 23040,
+    audioUrl: "/projects/voice-audit/audio/de/s-4.mp3",
+    durationMs: 7351,
+  },
+];
+
+const SEPA_EN_CHUNKS: TranscriptChunk[] = [
+  {
+    id: "s-en-1",
+    atMs: 450,
+    timestamp: "00:01.1",
+    speaker: "Treasury Desk",
+    lang: "EN",
+    text: "Frankfurt Wire Desk. Please state authorization for high-value SEPA settlement. Zero voice audio is retained.",
+    updates: {},
+    scrubbedBytes: 17920,
+    audioUrl: "/projects/voice-audit/audio/en/s-1.mp3",
+    durationMs: 8368,
+  },
+  {
+    id: "s-en-2",
+    atMs: 1450,
+    timestamp: "00:04.5",
+    speaker: "Client",
+    lang: "EN",
+    text: "Confirmed. I authorize this SEPA wire transfer under PSD2 strong customer authentication.",
+    updates: {
+      consent: "PSD2 SCA Voice Authorization Confirmed",
+    },
+    scrubbedBytes: 21504,
+    audioUrl: "/projects/voice-audit/audio/en/s-2.mp3",
+    durationMs: 7059,
+  },
+  {
+    id: "s-en-3",
+    atMs: 2550,
+    timestamp: "00:08.2",
+    speaker: "Client",
+    lang: "EN",
+    text: "Beneficiary IBAN is DE89 3704 0044 0532 0130 00 for EUR 48,500.00.",
+    updates: {
+      iban: "DE89 3704 0044 0532 0130 00",
+      amount: "EUR 48,500.00",
+    },
+    scrubbedBytes: 25600,
+    audioUrl: "/projects/voice-audit/audio/en/s-3.mp3",
+    durationMs: 13993,
+  },
+  {
+    id: "s-en-4",
+    atMs: 3650,
+    timestamp: "00:11.9",
+    speaker: "Treasury Desk",
+    lang: "EN",
+    text: "Settlement window locked for 2026-12-07 14:15 CET T+0 clearing batch. Raw audio frame discarded.",
+    updates: {
+      bookingSlot: "2026-12-07 14:15 CET (SEPA T+0 Batch)",
+    },
+    scrubbedBytes: 23040,
+    audioUrl: "/projects/voice-audit/audio/en/s-4.mp3",
+    durationMs: 9654,
+  },
+];
+
 export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
   hospital: {
     id: "hospital",
-    tabLabel: "Hospital Intake (DE/EN)",
+    tabLabel: "Hospital Intake",
     title: "EU Clinical Intake and Medication Audit",
     standard: "FHIR R4",
     nodeRegion: "eu-central-frankfurt-onprem",
-    chunks: [
-      {
-        id: "h-1",
-        atMs: 450,
-        timestamp: "00:01.2",
-        speaker: "Intake Agent",
-        lang: "DE",
-        text: "Guten Tag, Klinikaufnahme. Darf ich Ihre Angaben direkt als strukturiertes Protokoll erfassen? Audio wird nicht gespeichert.",
-        updates: {},
-        scrubbedBytes: 18432,
-        audioUrl: "/projects/voice-audit/audio/h-1.mp3",
-        durationMs: 8733,
-        langTimeline: [{ lang: "DE", startMs: 0, endMs: 8733 }],
-      },
-      {
-        id: "h-2",
-        atMs: 1450,
-        timestamp: "00:04.8",
-        speaker: "Patient",
-        lang: "DE/EN",
-        text: "Ja, einverstanden. Verbal consent confirmed for structured clinical intake.",
-        updates: {
-          consent: "Verbal GDPR Art. 9 Consent Recorded",
-        },
-        scrubbedBytes: 22144,
-        audioUrl: "/projects/voice-audit/audio/h-2.mp3",
-        durationMs: 5258,
-        langTimeline: [
-          { lang: "DE", startMs: 0, endMs: 1564 },
-          { lang: "EN", startMs: 1704, endMs: 5258 },
-        ],
-      },
-      {
-        id: "h-3",
-        atMs: 2550,
-        timestamp: "00:08.5",
-        speaker: "Patient",
-        lang: "DE",
-        text: "Ich nehme täglich Metformin 500mg zweimal pro Tag und Lisinopril 10mg am Morgen.",
-        updates: {
-          medication: "Metformin 500mg BID, Lisinopril 10mg QD",
-        },
-        scrubbedBytes: 26880,
-        audioUrl: "/projects/voice-audit/audio/h-3.mp3",
-        durationMs: 6969,
-        langTimeline: [{ lang: "DE", startMs: 0, endMs: 6969 }],
-      },
-      {
-        id: "h-4",
-        atMs: 3650,
-        timestamp: "00:12.3",
-        speaker: "Intake Agent",
-        lang: "EN",
-        text: "Confirmed. Cardiology Ward B intake booked for 2026-12-09 at 09:30 CET. Raw PCM buffer purged.",
-        updates: {
-          bookingSlot: "2026-12-09 09:30 CET (Cardiology Ward B)",
-        },
-        scrubbedBytes: 24576,
-        audioUrl: "/projects/voice-audit/audio/h-4.mp3",
-        durationMs: 9251,
-        langTimeline: [{ lang: "EN", startMs: 0, endMs: 9251 }],
-      },
-    ],
+    chunks: HOSPITAL_EN_CHUNKS,
+    chunksByLang: {
+      de: HOSPITAL_DE_CHUNKS,
+      en: HOSPITAL_EN_CHUNKS,
+    },
   },
   sepa: {
     id: "sepa",
@@ -165,70 +330,11 @@ export const AUDIT_MODES: Record<AuditMode, AuditModeConfig> = {
     title: "PSD2 Voice Verification and SEPA Clearance",
     standard: "ISO 20022",
     nodeRegion: "eu-central-frankfurt-onprem",
-    chunks: [
-      {
-        id: "s-1",
-        atMs: 450,
-        timestamp: "00:01.1",
-        speaker: "Treasury Desk",
-        lang: "DE",
-        text: "Frankfurt Wire Desk. Bitte bestätigen Sie die Freigabe für diese SEPA-Überweisung. Sprachdaten werden sofort gelöscht.",
-        updates: {},
-        scrubbedBytes: 17920,
-        audioUrl: "/projects/voice-audit/audio/s-1.mp3",
-        durationMs: 8116,
-        langTimeline: [{ lang: "DE", startMs: 0, endMs: 8116 }],
-      },
-      {
-        id: "s-2",
-        atMs: 1450,
-        timestamp: "00:04.5",
-        speaker: "Client",
-        lang: "EN",
-        text: "Confirmed. I authorize this SEPA wire transfer under PSD2 strong customer authentication.",
-        updates: {
-          consent: "PSD2 SCA Voice Authorization Confirmed",
-        },
-        scrubbedBytes: 21504,
-        audioUrl: "/projects/voice-audit/audio/s-2.mp3",
-        durationMs: 6986,
-        langTimeline: [{ lang: "EN", startMs: 0, endMs: 6986 }],
-      },
-      {
-        id: "s-3",
-        atMs: 2550,
-        timestamp: "00:08.2",
-        speaker: "Client",
-        lang: "DE/EN",
-        text: "Empfänger-IBAN ist DE89 3704 0044 0532 0130 00. Amount is EUR 48,500.00.",
-        updates: {
-          iban: "DE89 3704 0044 0532 0130 00",
-          amount: "EUR 48,500.00",
-        },
-        scrubbedBytes: 25600,
-        audioUrl: "/projects/voice-audit/audio/s-3.mp3",
-        durationMs: 14788,
-        langTimeline: [
-          { lang: "DE", startMs: 0, endMs: 11417 },
-          { lang: "EN", startMs: 11557, endMs: 14788 },
-        ],
-      },
-      {
-        id: "s-4",
-        atMs: 3650,
-        timestamp: "00:11.9",
-        speaker: "Treasury Desk",
-        lang: "EN",
-        text: "Settlement window locked for 2026-12-07 14:15 CET T+0 clearing batch. Raw audio frame discarded.",
-        updates: {
-          bookingSlot: "2026-12-07 14:15 CET (SEPA T+0 Batch)",
-        },
-        scrubbedBytes: 23040,
-        audioUrl: "/projects/voice-audit/audio/s-4.mp3",
-        durationMs: 10370,
-        langTimeline: [{ lang: "EN", startMs: 0, endMs: 10370 }],
-      },
-    ],
+    chunks: SEPA_EN_CHUNKS,
+    chunksByLang: {
+      de: SEPA_DE_CHUNKS,
+      en: SEPA_EN_CHUNKS,
+    },
   },
 };
 
