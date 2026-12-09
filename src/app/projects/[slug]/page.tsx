@@ -563,30 +563,42 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         </section>
       )}
 
-      {/* Interactive Sovereign Call Audit Canvas Live Runner */}
-      {project.slug === "voice-audit" && (
+      {/* Interactive Voice Refinery Live Runner */}
+      {project.slug === "voice-refinery" && (
         <section id="demo" className="flex flex-col gap-5 pt-6 border-t border-border">
           <div className="flex flex-col gap-1">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Google Sans', sans-serif" }}>
-              Live Sovereign Call Audit Canvas
+              Live Voice Refinery Interactive Factory
             </h2>
             <p className="text-base text-muted-foreground font-light">
-              Simulate EU Hospital Intake (DE/EN) or SEPA Wire Check (BFSI) streams, inspect zero audio retention telemetry, lock entities, and export FHIR R4 or ISO 20022 JSON.
+              Watch bilingual EN and DE Hospital, Bank, and Telecom streams pass through the dot-matrix spectrogram, scan laser, pneumatic extractor, and human verification desk. Click the canvas for synthesized audio, press M to mute, L to switch EN/DE, or click 74% amber packets to verify.
             </p>
           </div>
           <LiveIframeRunner
-            src="/voice-audit"
-            title="Sovereign Call Audit Canvas"
-            allow="microphone; clipboard-write"
+            src="https://alimkhalelov.github.io/voice-refinery/"
+            title="Voice Refinery"
+            allow="autoplay"
           />
           <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-            <span>Route: /voice-audit</span>
-            <Link
-              href="/voice-audit"
-              className="text-accent hover:underline flex items-center gap-1 font-medium"
-            >
-              Open fullscreen canvas →
-            </Link>
+            <span>Production deployment: alimkhalelov.github.io/voice-refinery</span>
+            <div className="flex items-center gap-4">
+              <a
+                href={project.githubUrl || "https://github.com/alimkhalelov/voice-refinery"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent hover:underline flex items-center gap-1 font-medium"
+              >
+                GitHub Repository →
+              </a>
+              <a
+                href="https://alimkhalelov.github.io/voice-refinery/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent hover:underline flex items-center gap-1 font-medium"
+              >
+                Open in new tab →
+              </a>
+            </div>
           </div>
         </section>
       )}

@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin/", "/admin/draft", "/api/", "/dashboard/", "/laminar", "/projects$", "/projects/voice-audit", "/prototypes/", "/voice-audit", "/wiki"],
+        disallow: ["/admin/", "/admin/draft", "/api/", "/dashboard/", "/laminar", "/projects$", "/prototypes/", "/wiki"],
       },
       {
         userAgent: [
@@ -23,7 +23,7 @@ export default function robots(): MetadataRoute.Robots {
           "Bingbot",
         ],
         allow: "/",
-        disallow: ["/admin/", "/api/", "/laminar", "/projects$", "/projects/voice-audit", "/prototypes/", "/voice-audit", "/wiki"],
+        disallow: ["/admin/", "/api/", "/laminar", "/projects$", "/prototypes/", "/wiki"],
       },
       {
         userAgent: ["CCBot", "Bytespider", "anthropic-ai", "cohere-ai"],
