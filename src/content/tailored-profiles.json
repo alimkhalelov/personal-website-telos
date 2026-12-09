@@ -255,7 +255,7 @@
       ["Prototyping, Engineering", "React, Next.js, TypeScript, HTML5 Canvas, Web Audio API, Playwright"]
     ],
     "exp1Bullets": [
-      "Built Voice Refinery (alimkhalelov.github.io/voice-refinery), a bilingual EN/DE voice pipeline extracting Consent, Entity, and Slot records across Hospital, Bank, and Telecom calls.",
+      "Built Tally (alimkhalelov.github.io/voice-refinery), a bilingual EN/DE voice pipeline extracting Consent, Entity, and Slot records across Hospital, Bank, and Telecom calls.",
       "Shipped Agent Platform (alimkhalelov.github.io/rbth-agent-platform) and Rabbithole (rbth.vercel.app), turning parallel AI workflows into urgency-ranked feeds and 13 A2UI blocks.",
       "Designed Ocus EU compliance DAGs translating MiCA and DORA rules into 31-node operational cockpits, alongside AI strategy tools and encrypted planner Plain.",
       "Co-founded a creator growth practice, aligning campaign workflows, attribution tracking, and pre-launch demand validation with clients."
@@ -267,7 +267,7 @@
       "Signed integrations with 50+ content platforms while scoping API contracts and product tradeoffs directly with engineers."
     ],
     "achievements": [
-      "Shipped live interactive builds (alim.dest.page/elbic): Voice Refinery, Agent Platform, Ocus EU compliance DAGs, and Plain planner.",
+      "Shipped live interactive builds (alim.dest.page/elbic): Tally, Agent Platform, Ocus EU compliance DAGs, and Plain planner.",
       "Winner, GameDev AI Hackathon 2025 for an AI quest and story generator built around rapid creator iteration.",
       "Winner, AI News Marketing Hackathon and Finalist, Yandex Concepts Case for an automated GTM pipeline and publisher ad format."
     ]
