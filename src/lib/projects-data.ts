@@ -41,7 +41,7 @@ export interface ProjectDetail {
   headline: string;
   demoUrl: string;
   githubUrl?: string;
-  demoType: "wiki" | "presentation" | "skill-visualizer" | "styleref" | "bloobs" | "teamwork" | "boost" | "tempo" | "ocus" | "residual-intellect" | "goal-classifier" | "nebuly" | "rabbithole" | "rbth-agent-platform" | "voice-refinery";
+  demoType: "wiki" | "presentation" | "skill-visualizer" | "styleref" | "bloobs" | "teamwork" | "boost" | "tempo" | "ocus" | "residual-intellect" | "goal-classifier" | "nebuly" | "rabbithole" | "rbth-agent-platform" | "voice-refinery" | "goldpac";
   demoLabel: string;
   badges: string[];
   overview: string;
@@ -1348,6 +1348,161 @@ export const SHOWCASE_PROJECTS: ProjectDetail[] = [
         tests: [
           { label: "L key toggles scripts cleanly between EN and DE without resetting canvas loop", passed: true, assertion: "assert(factory.lang === 'DE' || factory.lang === 'EN')" },
           { label: "Clicking a 74% amber packet triggers immediate repair to 100% VERIFIED", passed: true, assertion: "assert(pkt.repaired === true)" },
+        ],
+      },
+    ],
+  },
+  // 0h. Goldpac (Sydney Real Estate Staging AI Platform and Virtual Styling Studio)
+  {
+    slug: "goldpac",
+    command: "/goldpac",
+    title: "Goldpac",
+    subtitle: "AI staging platform and styling studio for Sydney agents",
+    headline: "Conversational listing partner pairing suburb-personalized agent flows, interactive quote and ROI mini-apps, and virtual furniture staging",
+    category: "app",
+    tag: "Real Estate AI Platform",
+    accentColor: "#e5a93c",
+    accentGradient: "from-stone-500/20 via-amber-500/10 to-transparent",
+    initiationDate: "2026-12-10",
+    dateDisplay: "Dec 2026",
+    timeAgo: "Today",
+    thumbnailSrc: "/projects/goldpac/02-mobile-staging-and-stock.webp",
+    iconSrc: "/projects/goldpac/icon.svg",
+    tldr: "An AI-native B2B staging platform built for Sydney real estate agents. Personalized outreach routes hydrate suburb and agent context on arrival, chat tags trigger interactive Quote, ROI, Portfolio, and Prep mini-apps inline, a virtual styling studio composes empty rooms with real stock furniture, and a PostHog-backed backlog proposes weekly growth experiments.",
+    demoUrl: "/projects/goldpac",
+    demoType: "goldpac",
+    demoLabel: "View Case Architecture",
+    badges: ["Suburb Personalization", "Inline AI Mini-Apps", "Virtual Furniture Stock", "Zero-List Blob Cache", "SEO Pillar Insights", "PostHog CJM Funnel", "Autonomous AI Backlog"],
+    overview: "Real estate agents comparing staging vendors hit generic brochure sites and slow email quote loops. Goldpac replaces static pages with a conversational consultation flow tailored to each agent and Sydney suburb, instant bedroom-based pricing and ROI estimators gated by email capture, a mobile virtual staging workspace drawing from verified furniture stock (Boucle Sofa, Oak Table, Linen Chair), and a zero-list Vercel Blob insights pipeline.",
+    generativeTheme: "amber-brutalism",
+    isPublic: true,
+    appStoreLayout: true,
+    aspectRatio: "16/9",
+    screenshots: [
+      "/projects/goldpac/01-goldpac-hero.webp",
+      "/projects/goldpac/02-mobile-staging-and-stock.webp",
+      "/projects/goldpac/03-quote-builder.webp",
+      "/projects/goldpac/04-staging-strategy.webp",
+      "/projects/goldpac/05-market-insights.webp",
+    ],
+    visualizer: {
+      heroTitle: "GOLDPAC_STAGING_AND_GROWTH_ENGINE",
+      subNamespace: "goldpac.listing.partner.v1",
+      nodes: [
+        {
+          id: "node-1",
+          step: "01",
+          title: "Suburb Outreach Hydration",
+          accent: "text-amber-400",
+          description: [
+            "Parses dynamic /r/campaign/agent/suburb/address paths and strips tracking artifacts",
+            "Pre-populates agent name, Sydney suburb context, and property details into PersonalizationProvider",
+            "Replaces noisy query strings via window.history.replaceState while keeping PostHog attribution",
+          ],
+        },
+        {
+          id: "node-2",
+          step: "02",
+          title: "Inline Mini-Apps and Styling Studio",
+          accent: "text-stone-300",
+          description: [
+            "Intercepts high-intent prompts locally in 400ms and parses [APP:QUOTE], [APP:STYLE], [APP:PREP] tags",
+            "Unlocks final pricing and ROI projections through a BlurGate email capture component",
+            "Pairs desktop chat tools with mobile Sydney Coastal staging using Boucle Sofa, Oak Table, and Linen Chair stock",
+          ],
+        },
+        {
+          id: "node-3",
+          step: "03",
+          title: "Zero-List Blob and SEO Pillars",
+          accent: "text-emerald-400",
+          description: [
+            "Eliminates Vercel Blob list() calls in user routes, reading articles-index.json via head() and ISR",
+            "Serves Sydney market playbooks (Pricing ROI, Campaign Timeline, Apartment Logistics) under /insights",
+            "Enforces strict CSP headers and X-Frame-Options DENY across client-facing routes",
+          ],
+        },
+        {
+          id: "node-4",
+          step: "04",
+          title: "PostHog CJM and AI Backlog",
+          accent: "text-sky-400",
+          description: [
+            "Tracks flow_started, chat_message_sent, mini_app_email_captured, and lead conversions in /admin",
+            "Runs scheduled backlog-worker.mjs analysis against PostHog funnel bottlenecks",
+            "Surfaces ranked ICE hypotheses with inline AI thread discussion inside BacklogBoard",
+          ],
+        },
+      ],
+    },
+    specSDD: {
+      inputs: [
+        "Personalized outreach URL parameters (campaign, agent name, Sydney suburb, property address, beds)",
+        "Natural-language agent questions and sidebar triggers ([APP:QUOTE], [APP:STYLE], [APP:PORTFOLIO], [APP:BEFORE_AFTER], [APP:PREP])",
+        "Empty room photos, style direction (Sydney Coastal), stock inventory items, and 1x-4x generation count",
+        "PostHog event stream and leads-index.json / articles-index.json stored in Vercel Blob",
+      ],
+      outputs: [
+        "Suburb-personalized consultation landing and instant bedroom pricing quote (1B to 5B + extras)",
+        "Staged room renders with press-and-hold empty room before/after comparison and visual markup restaging",
+        "ISR-cached Sydney real estate staging playbooks and generated pillar articles under /insights",
+        "Admin CJM conversion funnel and AI-prioritized growth backlog board in /admin and /backlog",
+      ],
+      invariants: [
+        "User-facing routes never call Vercel Blob list(), staying under the 2,000/month Advanced Operations quota via head() and 1h/1d ISR",
+        "High-intent local chat routes resolve deterministically without waiting on external LLM round-trips",
+        "Pricing, ROI uplift, and style guides gate final totals cleanly behind verified email capture",
+        "Private client case study excludes external repository and live deployment URLs",
+      ],
+      coreEngine: "MainFlow Conversational Router, MiniAppContainer Tag Engine, Mobile Virtual Staging Studio, and Zero-List Blob Store",
+      dataStructures: [
+        "interface LeadData { problem: string; interest: string; email: string; phone?: string; name: string; area?: string; address: string; }",
+        "interface BacklogItem { id: string; title: string; category: string; status: string; impact: 1 | 2 | 3; effort: 1 | 2 | 3; score: number; metric_link: string; }",
+        "type MiniAppTag = 'QUOTE' | 'ROI' | 'STYLE' | 'BEFORE_AFTER' | 'PORTFOLIO' | 'SUBURB' | 'DISTRICT' | 'PREP';",
+      ],
+      stateMachine: [
+        "OUTREACH_HYDRATE -> WELCOME_OR_INITIAL -> CHAT_AND_MINI_APP -> BLUR_GATE_CAPTURE -> CRM_AND_BACKLOG_SYNC",
+      ],
+    },
+    buildChecklist: [
+      {
+        phase: "Phase 1: Personalized Consultation and Inline Mini-Apps",
+        tasks: [
+          { label: "Build PersonalizationProvider and /r/[...slug] suburb/agent hydration pipeline", done: true },
+          { label: "Implement MainFlow chat router with 400ms local interception and 8 inline MiniAppContainer widgets", done: true },
+          { label: "Add BlurGate email capture across Custom Quote Builder, ROI Calculator, and Style Selector", done: true },
+        ],
+      },
+      {
+        phase: "Phase 2: Virtual Staging Studio and Content Intelligence",
+        tasks: [
+          { label: "Package mobile virtual staging workflow with Sydney Coastal stock presets and press-and-hold room compare", done: true },
+          { label: "Build Sydney Market Insights pillar playbooks and automated article generation", done: true },
+          { label: "Migrate Blob lookups from list() to head() + ISR caching to eliminate quota overruns", done: true },
+        ],
+      },
+      {
+        phase: "Phase 3: Funnel Telemetry, AI Backlog, and Portfolio Packaging",
+        tasks: [
+          { label: "Wire PostHog CJM funnel, autonomous CRM leads table, and BacklogBoard AI proposals", done: true },
+          { label: "Capture 16:9 platform screens and frame mobile staging screenshot cleanly in public/projects/goldpac", done: true },
+          { label: "Publish private link-free case study on alim.dest.page/projects/goldpac", done: true },
+        ],
+      },
+    ],
+    testChecklist: [
+      {
+        suite: "Storage Quota and Route Security",
+        tests: [
+          { label: "User-facing routes perform zero Vercel Blob list() operations per request", passed: true, assertion: "assert(blobListCallsInPublicRoutes === 0)" },
+          { label: "Response headers enforce X-Frame-Options DENY and strict CSP", passed: true, assertion: "assert(headers['x-frame-options'] === 'DENY')" },
+        ],
+      },
+      {
+        suite: "Portfolio Case Study Constraints",
+        tests: [
+          { label: "Case study page and card contain zero external GitHub or client deployment links", passed: true, assertion: "assert(!project.githubUrl && project.demoUrl.startsWith('/projects/'))" },
+          { label: "All 5 widescreen screenshots including framed mobile staging render at 16:9", passed: true, assertion: "assert(project.screenshots.length === 5 && project.aspectRatio === '16/9')" },
         ],
       },
     ],

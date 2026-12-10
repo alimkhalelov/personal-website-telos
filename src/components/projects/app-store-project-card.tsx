@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Volume2, VolumeX } from "lucide-react";
 import { useAuth } from "@/components/auth-context";
 
 export interface AppStoreVideoItem {
@@ -510,16 +511,36 @@ export function AppStoreProjectCard({
 
         {/* Title & Subtitle block (Clean Title Case, no all-caps, no delimiters) */}
         <div className="flex flex-col min-w-0 gap-1">
-          <a
-            href={demoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-2xl sm:text-3xl font-bold tracking-tight text-white hover:text-sky-400 transition-colors !no-underline inline-flex items-center gap-1.5"
-            style={{ fontFamily: "'Google Sans', system-ui, sans-serif" }}
-          >
-            <span>{title}</span>
-            <ArrowUpRight className="w-5 h-5 text-white/50" />
-          </a>
+          {demoUrl ? (
+            demoUrl.startsWith("/") ? (
+              <Link
+                href={demoUrl}
+                className="text-2xl sm:text-3xl font-bold tracking-tight text-white hover:text-sky-400 transition-colors !no-underline inline-flex items-center gap-1.5"
+                style={{ fontFamily: "'Google Sans', system-ui, sans-serif" }}
+              >
+                <span>{title}</span>
+                <ArrowRight className="w-5 h-5 text-white/50" />
+              </Link>
+            ) : (
+              <a
+                href={demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-2xl sm:text-3xl font-bold tracking-tight text-white hover:text-sky-400 transition-colors !no-underline inline-flex items-center gap-1.5"
+                style={{ fontFamily: "'Google Sans', system-ui, sans-serif" }}
+              >
+                <span>{title}</span>
+                <ArrowUpRight className="w-5 h-5 text-white/50" />
+              </a>
+            )
+          ) : (
+            <span
+              className="text-2xl sm:text-3xl font-bold tracking-tight text-white inline-flex items-center"
+              style={{ fontFamily: "'Google Sans', system-ui, sans-serif" }}
+            >
+              {title}
+            </span>
+          )}
 
           {/* Subtitle - Clean sentence/title case */}
           <p className="text-sm sm:text-base text-neutral-300 font-normal leading-snug">

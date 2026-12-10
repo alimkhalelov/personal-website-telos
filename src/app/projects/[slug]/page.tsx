@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getProjectBySlug, getAllProjects } from "@/lib/projects-data";
@@ -599,6 +600,37 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 Open in new tab →
               </a>
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* Goldpac Private Case Visual Screens (No external links) */}
+      {project.slug === "goldpac" && project.screenshots && (
+        <section id="demo" className="flex flex-col gap-5 pt-6 border-t border-border">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Google Sans', sans-serif" }}>
+              Product Screens and Staging Studio
+            </h2>
+            <p className="text-base text-muted-foreground font-light">
+              Personalized Sydney agent flow, mobile virtual staging from verified furniture stock, inline quote builder, staging strategy builder, and SEO insights hub. Private client build without public repo or live host links.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {project.screenshots.map((src, idx) => (
+              <div
+                key={src}
+                className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-950"
+              >
+                <Image
+                  src={src}
+                  alt={`${project.title} screen ${idx + 1}`}
+                  fill
+                  unoptimized={true}
+                  sizes="(max-width: 640px) 100vw, 384px"
+                  className="object-cover"
+                />
+              </div>
+            ))}
           </div>
         </section>
       )}
